@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pesan Cireng</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f7f1;font-family:Arial,sans-serif;color:#183322}
+main{max-width:480px;margin:auto;padding:18px}
+header{background:#16733b;color:white;text-align:center;padding:24px 16px;border-radius:20px;margin-bottom:16px}
+h1{margin:0 0 6px;font-size:28px}header p{margin:0}
+.card{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #17351b12}
+.name{font-size:18px;font-weight:700}.price{color:#16803d;font-size:20px;font-weight:700;margin:7px 0 12px}
+.qty{display:flex;align-items:center;gap:14px}.qty button{border:0;border-radius:10px;background:#e4f3e8;color:#176b37;font-size:22px;width:38px;height:38px}
+.qty span{font-weight:bold;min-width:20px;text-align:center}
+label{display:block;font-weight:700;margin:14px 0 8px}
+select,input{width:100%;padding:12px;border:1px solid #cbd8ce;border-radius:10px;font-size:16px;background:white}
+.summary{display:flex;justify-content:space-between;margin:9px 0}.total{font-size:23px;font-weight:800;color:#16733b}
+.cta{width:100%;border:0;border-radius:13px;padding:16px;background:#20a957;color:white;font-weight:800;font-size:17px;margin-top:14px}
+.cta:disabled{opacity:.45}.hint{text-align:center;color:#647568;font-size:12px;margin-top:12px}
+</style>
+</head>
+<body><main>
+<header><h1>🍲 PESAN CIRENG</h1><p>Enak • Kenyal • Pedasnya bisa pilih!</p></header>
+<section class="card">
+<div class="name">Cireng Rujak (Bulat)</div><div class="price">Rp10.000 / porsi</div>
+<div class="qty"><button onclick="change('rujak',-1)">−</button><span id="rujak">0</span><button onclick="change('rujak',1)">+</button></div>
+<label for="levelR">🌶️ Level pedas</label><select id="levelR"><option>Tidak Pedas</option><option selected>Sedang</option><option>Pedas</option></select>
+</section>
+<section class="card">
+<div class="name">Seblak Cireng (Gepeng Potong)</div><div class="price">Rp10.000 / porsi</div>
+<div class="qty"><button onclick="change('seblak',-1)">−</button><span id="seblak">0</span><button onclick="change('seblak',1)">+</button></div>
+<label for="levelS">🌶️ Level pedas</label><select id="levelS"><option>Tidak Pedas</option><option>Sedang</option><option selected>Pedas</option></select>
+</section>
+<section class="card">
+<label for="nama">Nama pemesan</label><input id="nama" placeholder="Masukkan nama">
+<label for="alamat">Alamat / lokasi</label><input id="alamat" placeholder="Isi alamat atau ambil sendiri">
+<div class="summary"><span>Total porsi</span><b id="porsi">0</b></div>
+<div class="summary"><span>Total pembayaran</span><span class="total" id="total">Rp0</span></div>
+<button class="cta" id="send" onclick="sendOrder()" disabled>💬 PESAN VIA WHATSAPP</button>
+<p class="hint">Pesanan akan dikirim ke WhatsApp penjual.</p>
+</section>
+</main>
+<script>
+const price=10000, counts={rujak:0,seblak:0};
+function rupiah(n){return 'Rp'+n.toLocaleString('id-ID')}
+function change(k,n){counts[k]=Math.max(0,counts[k]+n);document.getElementById(k).textContent=counts[k];update()}
+function update(){let qty=counts.rujak+counts.seblak,total=qty*price;document.getElementById('porsi').textContent=qty;document.getElementById('total').textContent=rupiah(total);document.getElementById('send').disabled=qty===0}
+function sendOrder(){
+ const qty=counts.rujak+counts.seblak;if(!qty)return;
+ const nama=document.getElementById('nama').value.trim(),alamat=document.getElementById('alamat').value.trim();
+ if(!nama){alert('Mohon isi nama pemesan.');document.getElementById('nama').focus();return}
+ const total=qty*price;
+ const msg=`Halo, saya mau pesan cireng 😊\n\nCireng Rujak (Bulat): ${counts.rujak} porsi\nLevel: ${document.getElementById('levelR').value}\n\nSeblak Cireng (Gepeng Potong): ${counts.seblak} porsi\nLevel: ${document.getElementById('levelS').value}\n\nTotal: ${rupiah(total)}\nNama: ${nama}\nAlamat: ${alamat||'-'}`;
+ window.location.href='https://wa.me/6281994117997?text='+encodeURIComponent(msg);
+}
+</script></body></html>
