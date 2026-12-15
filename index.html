@@ -10,65 +10,72 @@
 <meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-
-:root{--green:#a83c65;--dark:#70233f;--light:#faedf2;--gold:#d7a1b4;--bg:#fff7fa;--ink:#402532;--muted:#876d78;--red:#bd3030;--pink-soft:#fce8ef;--pink-line:#f2d3df}
+:root{--green:#ec1675;--dark:#8d123f;--light:#ffe0ef;--gold:#ffb6d5;--bg:#fff2f8;--ink:#2d2026;--muted:#806b75;--red:#d62945;--pink-soft:#ffe6f1;--pink-line:#f8cfe1}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,var(--light) 0,var(--bg) 360px);font-family:system-ui,-apple-system,Arial,sans-serif;color:var(--ink)}
-body.theme-rose{--green:#a83c65;--dark:#70233f;--light:#faedf2;--gold:#d7a1b4;--bg:#fff7fa;--ink:#402532;--muted:#876d78;--pink-soft:#fce8ef;--pink-line:#f2d3df}
+html{scroll-behavior:smooth}
+body{margin:0;background:linear-gradient(180deg,#ffd9eb 0,#fff4f9 52%,#ffddec 100%);font-family:system-ui,-apple-system,Arial,sans-serif;color:var(--ink);padding-bottom:82px}
+body.theme-rose{--green:#ec1675;--dark:#8d123f;--light:#ffe0ef;--gold:#ffb6d5;--bg:#fff2f8;--ink:#2d2026;--muted:#806b75;--pink-soft:#ffe6f1;--pink-line:#f8cfe1}
 body.theme-navy{--green:#2456a6;--dark:#173b78;--light:#eaf0fb;--gold:#c8a75b;--bg:#f7f9ff;--ink:#1c2d4b;--muted:#687995;--pink-soft:#eaf0fb;--pink-line:#d9e3f5}
 body.theme-emerald{--green:#087443;--dark:#064b32;--light:#eaf4ed;--gold:#d7b45a;--bg:#f4f8f5;--ink:#183629;--muted:#6c7c72;--pink-soft:#eaf4ed;--pink-line:#d8e9dc}
-header{background:linear-gradient(135deg,var(--dark),var(--green) 68%,var(--dark));color:#fff;text-align:center;padding:25px 16px 22px;border-bottom:4px solid var(--gold);border-radius:0 0 30px 30px;box-shadow:0 8px 25px #43202d20}
-.brand-logo{font-size:clamp(27px,6vw,38px);font-weight:950;letter-spacing:2px;text-shadow:0 2px 8px #0005;margin-bottom:8px}.brand-logo img{width:94px;height:94px;object-fit:contain;border-radius:25px;background:#fff;padding:5px;display:block;margin:0 auto 10px;box-shadow:0 5px 18px #0002}
-header h1{font-size:24px;margin:0 0 5px;font-weight:850}header p{margin:0;color:#fff0f5}
-.toplink{display:inline-block;margin-top:14px;padding:9px 16px;border:1px solid #ffffff80;border-radius:30px;color:#fff;text-decoration:none;background:#ffffff18;font-size:13px}
-main{max-width:900px;margin:auto;padding:16px}
-.hero{position:relative;overflow:hidden;background:linear-gradient(125deg,var(--dark),var(--green) 70%,#c56b8b);color:#fff;border-radius:25px;padding:25px 22px;margin:5px 0 17px;box-shadow:0 12px 28px #70233f24}
-.hero:after{content:"";position:absolute;width:190px;height:190px;border:28px solid #ffffff18;border-radius:50%;right:-55px;top:-75px}
-.hero-tag{display:inline-block;background:#ffffff20;border:1px solid #ffffff50;border-radius:30px;padding:6px 11px;font-size:11px;font-weight:850;letter-spacing:1px}
-.hero h2{color:#fff;font-size:clamp(24px,5vw,34px);line-height:1.15;margin:13px 0 8px;max-width:520px}
-.hero p{color:#fff0f5;max-width:500px;margin:0 0 17px;font-size:14px;line-height:1.6}
-.hero-actions{display:flex;gap:9px;flex-wrap:wrap;position:relative;z-index:1}
-.hero-actions a{display:inline-block;padding:10px 15px;border-radius:30px;text-decoration:none;font-weight:850;font-size:13px;background:#fff;color:var(--dark)}
-.hero-actions a.outline{background:transparent;color:#fff;border:1px solid #ffffff90}
-.trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 16px}
-.trust-item{background:#fff;border:1px solid var(--pink-line);border-radius:15px;padding:11px 8px;text-align:center;font-size:12px;font-weight:800;color:var(--dark);box-shadow:0 4px 13px #70233f0b}
-.panel{background:#fff;border:1px solid var(--pink-line);border-radius:21px;padding:18px;margin:13px 0;box-shadow:0 6px 22px #70233f0b}
-h2{font-size:19px;color:var(--dark);margin:3px 0 12px;font-weight:850}
-.muted{color:var(--muted);font-size:13px}
-#menuList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-#menuList .card{display:flex;flex-direction:column;align-items:stretch;gap:10px;background:#fff;border:1px solid var(--pink-line);border-radius:18px;padding:11px;margin:0;box-shadow:0 5px 17px #70233f0b;min-width:0}
-#menuList .card img{width:100%;height:150px;object-fit:cover;border-radius:13px;background:var(--pink-soft)}
+header{position:relative;background:linear-gradient(110deg,#ff1680,#ed0870 60%,#ff4d9c);color:#fff;text-align:left;padding:19px 18px 20px 116px;min-height:148px;border-radius:0 0 25px 25px;box-shadow:0 8px 22px #a8175730}
+.brand-logo{font-size:clamp(24px,6vw,42px);font-weight:1000;letter-spacing:1px;text-shadow:0 3px 0 #7e123e,0 5px 12px #710b3d55;margin:4px 0 3px;line-height:1.12}
+.brand-logo img{position:absolute;left:17px;top:15px;width:88px;height:88px;object-fit:contain;border-radius:50%;background:#fff;padding:4px;border:4px solid #fff;box-shadow:0 3px 12px #780d3c55}
+header h1{font-size:clamp(14px,3.7vw,20px);margin:0 0 4px;font-weight:800;color:#fff}
+header p{margin:0;color:#fff;font-size:13px;font-weight:700}
+.toplink{display:inline-block;margin-top:8px;padding:6px 12px;border:1px solid #ffffff80;border-radius:30px;color:#fff;text-decoration:none;background:#ffffff18;font-size:11px}
+main{max-width:1100px;margin:auto;padding:12px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(110deg,#ffd9ed 0%,#ffb5d8 48%,#ff4c9b 100%);color:#711039;border-radius:22px;padding:24px 18px;margin:3px 0 15px;min-height:190px;box-shadow:0 7px 18px #b51a6130;border:1px solid #fff}
+.hero:after{content:"🥟";position:absolute;right:4px;bottom:-15px;font-size:clamp(105px,28vw,210px);filter:drop-shadow(0 8px 8px #7c194033);transform:rotate(-12deg);opacity:.92}
+.hero:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 35%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 85% 65%,#fff8 0 3px,transparent 4px);background-size:35px 35px;opacity:.5}
+.hero-tag{display:inline-block;background:#fff;border:1px solid #fff;border-radius:30px;padding:5px 10px;font-size:10px;font-weight:900;letter-spacing:.6px;color:#d70c68;position:relative;z-index:1}
+.hero h2{color:#d70c68;font-size:clamp(27px,7vw,48px);line-height:1.02;margin:12px 0 8px;max-width:60%;font-weight:1000;font-style:italic;text-shadow:1px 2px #fff}
+.hero p{color:#641333;max-width:58%;margin:0 0 13px;font-size:12px;line-height:1.45;font-weight:650;position:relative;z-index:1}
+.hero-actions{display:flex;gap:8px;flex-wrap:wrap;position:relative;z-index:2}
+.hero-actions a{display:inline-block;padding:8px 13px;border-radius:30px;text-decoration:none;font-weight:900;font-size:12px;background:#ed0870;color:#fff;box-shadow:0 3px 9px #8b104333}
+.hero-actions a.outline{background:#fff;color:#c40b5d;border:1px solid #fff}
+.trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 14px}
+.trust-item{background:#fff;border:1px solid var(--pink-line);border-radius:15px;padding:10px 5px;text-align:center;font-size:10px;font-weight:850;color:#a31352;box-shadow:0 4px 12px #70233f0b}
+.panel{background:#fff;border:1px solid var(--pink-line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 5px 17px #a8175712}
+h2{font-size:20px;color:#8d123f;margin:3px 0 11px;font-weight:950}
+.muted{color:var(--muted);font-size:12px}
+#menuPanel>h2:before{content:"📣 ";color:#ed0870}
+#menuList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#menuList .card{display:flex;flex-direction:column;align-items:stretch;gap:7px;background:#fff;border:1px solid #f5d4e2;border-radius:17px;padding:8px;margin:0;box-shadow:0 5px 14px #9d1b550e;min-width:0;overflow:hidden}
+#menuList .card img{width:100%;height:128px;object-fit:cover;border-radius:12px;background:var(--pink-soft)}
 #menuList .card .info{width:100%}
-.name{font-weight:850;font-size:16px;color:var(--dark)}.price{color:var(--green);font-weight:900;font-size:17px;margin:5px 0}
+.name{font-weight:900;font-size:14px;color:#171216;line-height:1.25}.price{color:#ed0870;font-weight:1000;font-size:18px;margin:5px 0}
 .sold{color:var(--red);font-weight:850}.status{display:inline-block;padding:5px 10px;border-radius:30px;background:#fff2d5;color:#765515;font-size:12px;font-weight:800}
-button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,var(--green),var(--dark));color:white;font-weight:800;cursor:pointer;box-shadow:0 3px 9px #70233f20}
-#menuList .card>button{width:100%;border-radius:12px}
-button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:var(--pink-soft);color:var(--dark);box-shadow:none}.danger{background:#bd3030;color:white}
-input,textarea,select{width:100%;padding:12px;border:1px solid var(--pink-line);border-radius:11px;margin:6px 0 13px;font:inherit;background:#fffafd;color:var(--ink)}
+button{border:0;border-radius:30px;padding:10px 14px;background:linear-gradient(135deg,#ff1680,#d90062);color:white;font-weight:900;cursor:pointer;box-shadow:0 3px 9px #b20d5b20}
+#menuList .card>button{width:100%;border-radius:30px;padding:10px 8px;font-size:14px}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#ffe5f0;color:#a31352;box-shadow:none}.danger{background:#bd3030;color:white}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--pink-line);border-radius:11px;margin:6px 0 12px;font:inherit;background:#fffafd;color:var(--ink)}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
-label{font-weight:750;font-size:13px}hr{border:0;border-top:1px solid var(--pink-line);margin:14px 0}
-.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.qty{display:flex;align-items:center;gap:8px;flex:0 0 auto}.qty button{padding:6px 11px}
+label{font-weight:750;font-size:12px}hr{border:0;border-top:1px solid var(--pink-line);margin:12px 0}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.qty{display:flex;align-items:center;gap:8px;flex:0 0 auto}.qty button{padding:5px 10px}
 .hidden{display:none!important}.adminnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 15px}.adminnav button{flex:1;min-width:105px}
 #menuMsg,#loginMsg,#shopMsg{white-space:pre-wrap;margin-top:10px}
 #sendOrder{width:100%;padding:14px;font-size:16px}
 .order-card{display:block}.order-card p{overflow-wrap:anywhere}
-@media(max-width:460px){main{padding:10px}.panel{padding:14px}#menuList{gap:9px}#menuList .card{padding:9px}#menuList .card img{height:125px}.brand-logo{font-size:27px}.trust-item{font-size:10px;padding:10px 5px}.hero{padding:21px 17px}.card>button{padding:9px 10px}}
-@media(min-width:650px){#menuList{grid-template-columns:repeat(3,minmax(0,1fr))}}
-
+.customer-bottom{position:fixed;z-index:20;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -5px 22px #9d1b5520;padding:9px 5px max(9px,env(safe-area-inset-bottom));}
+.customer-bottom a{color:#49353d;text-decoration:none;text-align:center;font-size:11px;font-weight:750;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.customer-bottom a b{font-size:23px;line-height:1.1;color:#ed0870}
+.wa-float{position:fixed;right:13px;bottom:78px;z-index:19;background:#0bbd45;color:#fff;text-decoration:none;font-weight:900;padding:11px 17px;border-radius:30px;box-shadow:0 4px 12px #0002}
+@media(max-width:390px){header{padding-left:100px;min-height:135px}.brand-logo img{width:75px;height:75px}.hero{min-height:180px}.hero h2{font-size:27px}.hero p{font-size:11px}#menuList .card img{height:112px}}
+@media(min-width:650px){#menuList{grid-template-columns:repeat(3,minmax(0,1fr))}#menuList .card img{height:180px}.hero{min-height:230px}.hero:after{right:9%;font-size:230px}}
 </style>
 </head>
 <body>
 <header>
   <div class="brand-logo" id="brandLogo"><span id="brandName">MAMAH NADIA</span></div>
-  <h1 id="storeTitle">Pesan Cireng</h1><p id="storeTagline">Cireng Rujak &amp; Seblak Cireng</p>
-  <a class="toplink" href="?admin=1">Masuk Dashboard Admin</a>
+  <h1 id="storeTitle">Lezat, Higienis, Bikin Nagih...</h1><p id="storeTagline">Cireng Rujak &amp; Seblak Cireng</p>
+  <a class="toplink" href="?admin=1">⚙ Masuk Dashboard Admin</a>
 </header>
 <main>
 <section id="shop">
   <div class="hero">
-    <span class="hero-tag">HANGAT • LEZAT • BIKIN NAGIH</span>
-    <h2>Jajanan Favorit, Dibuat dengan Cinta!</h2>
-    <p>Nikmati Cireng Rujak dan Seblak Cireng MAMAH NADIA. Pilih menu favoritmu, atur tingkat pedas, lalu pesan dengan mudah.</p>
+    <span class="hero-tag">⭐ BEST SELLER MAMAH NADIA</span>
+    <h2>Cibay<br>Aci Ngambay</h2>
+    <p>Enak pedasnya, bikin ketagihan! Pilih jajanan favoritmu di bawah ini.</p>
     <div class="hero-actions"><a href="#menuPanel">Lihat Menu</a><a class="outline" href="#cartPanel">Pesan Sekarang</a></div>
   </div>
   <div class="trust-row">
@@ -133,6 +140,10 @@ label{font-weight:750;font-size:13px}hr{border:0;border-top:1px solid var(--pink
   </div>
 </section>
 </main>
+<div id="customerNav" class="customer-bottom">
+  <a href="#"><b>⌂</b>Beranda</a><a href="#menuPanel"><b>🍴</b>Menu</a><a href="#cartPanel"><b>🛒</b>Keranjang</a><a href="#cartPanel"><b>♧</b>Pesanan</a><a href="?admin=1"><b>☰</b>Akun</a>
+</div>
+<a id="whatsappShortcut" class="wa-float" href="https://wa.me/6287743626145" target="_blank" rel="noopener">◉ Chat Kami</a>
 <script>
 "use strict";
 const SUPABASE_URL="https://kglvczuevnodfrqgqtpu.supabase.co";
@@ -145,7 +156,7 @@ const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",m
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let menus=[],cart={},spiceLevels={},knownOrderIds=new Set(),orderPolling=null,newOrderCount=0,storeSettings={nama_toko:"MAMAH NADIA",judul:"Pesan Cireng",tagline:"Cireng Rujak & Seblak Cireng",logo_url:"",tema:"emerald"};
 const isAdmin=new URLSearchParams(location.search).get("admin")==="1";
-if(isAdmin){el("shop").classList.add("hidden");el("admin").classList.remove("hidden");}
+if(isAdmin){el("shop").classList.add("hidden");el("admin").classList.remove("hidden");el("customerNav").classList.add("hidden");el("whatsappShortcut").classList.add("hidden");}
 function applyStoreSettings(){
   el("brandName").textContent=storeSettings.nama_toko||"MAMAH NADIA";
   el("storeTitle").textContent=storeSettings.judul||"Pesan Cireng";
@@ -173,19 +184,27 @@ async function loadMenus(){
   renderMenus();renderCart();
 }
 function renderMenus(){
-  el("menuList").innerHTML=menus.length?menus.map(m=>`
-    <div class="card">
-      ${m.foto?`<img src="${safe(m.foto)}" onerror="this.style.display='none'" alt="${safe(m.nama)}">`:`<div style="width:96px;height:96px;border-radius:14px;background:#edf3ee;display:grid;place-items:center;color:#829187;font-size:12px">Tanpa foto</div>`}
+  el("menuList").innerHTML=menus.length?menus.map(m=>{
+    const qty=Object.entries(cart).filter(([k])=>k.startsWith(String(m.id)+"::")).reduce((s,[,v])=>s+Number(v),0);
+    return `<div class="card">
+      ${m.foto?`<img src="${safe(m.foto)}" onerror="this.style.display='none'" alt="${safe(m.nama)}">`:`<div style="width:100%;height:128px;border-radius:12px;background:#ffe6f1;display:grid;place-items:center;color:#c35a86;font-size:42px">🥟</div>`}
       <div class="info"><div class="name">${safe(m.nama)}</div><div class="price">${rupiah(m.harga)}</div>
         <div class="${Number(m.stok)>0?"muted":"sold"}">${Number(m.stok)>0?"Stok tersedia: "+Number(m.stok):"STOK HABIS"}</div>
-        <label for="spice-${Number(m.id)}">Pilih tingkat pedas (gratis)</label>
+        <label for="spice-${Number(m.id)}">Level pedas (gratis)</label>
         <select id="spice-${Number(m.id)}" onchange="setSpice(${Number(m.id)},this.value)" ${Number(m.stok)<=0?"disabled":""}>
           <option value="Tidak pedas" ${spiceLevels[m.id]==="Tidak pedas"?"selected":""}>Tidak pedas</option>
           <option value="Sedang" ${spiceLevels[m.id]==="Sedang"?"selected":""}>Sedang</option>
           <option value="Pedas" ${spiceLevels[m.id]==="Pedas"?"selected":""}>Pedas</option>
         </select>
-      </div><button ${Number(m.stok)<=0?"disabled":""} onclick="addCart(${Number(m.id)})">Tambah</button>
-    </div>`).join(""):"Belum ada menu tersedia.";
+      </div>
+      <div class="qty" style="justify-content:center;width:100%">
+        <button class="secondary" onclick="changeQty(${Number(m.id)},'${safe(spiceLevels[m.id]||"Tidak pedas")}',-1)">−</button>
+        <b>${qty}</b>
+        <button onclick="addCart(${Number(m.id)})" ${Number(m.stok)<=0?"disabled":""}>＋</button>
+      </div>
+      <button ${Number(m.stok)<=0?"disabled":""} onclick="addCart(${Number(m.id)})">🛒 Tambah</button>
+    </div>`;
+  }).join(""):"Belum ada menu tersedia.";
 }
 function cartKey(id,level){return String(id)+"::"+level;}
 window.setSpice=(id,value)=>{if(!["Tidak pedas","Sedang","Pedas"].includes(value))return;spiceLevels[id]=value;};
