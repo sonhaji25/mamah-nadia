@@ -39,14 +39,16 @@ main{max-width:1100px;margin:auto;padding:12px}
 h2{font-size:20px;color:#8d123f;margin:3px 0 11px;font-weight:950}
 .muted{color:var(--muted);font-size:12px}
 #menuPanel>h2:before{content:"📣 ";color:#ed0870}
-#menuList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-#menuList .card{display:flex;flex-direction:column;align-items:stretch;gap:7px;background:#fff;border:1px solid #f5d4e2;border-radius:17px;padding:8px;margin:0;box-shadow:0 5px 14px #9d1b550e;min-width:0;overflow:hidden}
-#menuList .card img{width:100%;height:128px;object-fit:cover;border-radius:12px;background:var(--pink-soft)}
+#menuList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 7px}
+#menuList .card{display:flex;flex-direction:column;align-items:center;gap:5px;background:transparent;border:0;border-radius:15px;padding:7px 3px;margin:0;box-shadow:none;min-width:0;overflow:visible;text-align:center}
+#menuList .card img{width:clamp(58px,19vw,88px);height:clamp(58px,19vw,88px);aspect-ratio:1/1;object-fit:cover;border-radius:50%;background:#fff;border:3px solid #fff;outline:2px solid #f6a5cb;box-shadow:0 4px 10px #9d1b5525}
+#menuList .card:nth-child(3n+2) img{border-radius:43% 57% 52% 48% / 55% 43% 57% 45%;transform:rotate(-4deg)}
+#menuList .card:nth-child(3n) img{border-radius:55% 45% 44% 56% / 43% 56% 44% 57%;transform:rotate(4deg)}
 #menuList .card .info{width:100%}
-.name{font-weight:900;font-size:14px;color:#171216;line-height:1.25}.price{color:#ed0870;font-weight:1000;font-size:18px;margin:5px 0}
+.name{font-weight:850;font-size:11px;color:#171216;line-height:1.18;min-height:26px;overflow-wrap:anywhere}.price{color:#ed0870;font-weight:950;font-size:12px;margin:3px 0}
 .sold{color:var(--red);font-weight:850}.status{display:inline-block;padding:5px 10px;border-radius:30px;background:#fff2d5;color:#765515;font-size:12px;font-weight:800}
 button{border:0;border-radius:30px;padding:10px 14px;background:linear-gradient(135deg,#ff1680,#d90062);color:white;font-weight:900;cursor:pointer;box-shadow:0 3px 9px #b20d5b20}
-#menuList .card>button{width:100%;border-radius:30px;padding:10px 8px;font-size:14px}
+#menuList .card>button{width:100%;border-radius:30px;padding:6px 5px;font-size:11px;box-shadow:none}
 button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#ffe5f0;color:#a31352;box-shadow:none}.danger{background:#bd3030;color:white}
 input,textarea,select{width:100%;padding:11px;border:1px solid var(--pink-line);border-radius:11px;margin:6px 0 12px;font:inherit;background:#fffafd;color:var(--ink)}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
@@ -60,8 +62,8 @@ label{font-weight:750;font-size:12px}hr{border:0;border-top:1px solid var(--pink
 .customer-bottom a{color:#49353d;text-decoration:none;text-align:center;font-size:11px;font-weight:750;padding:3px 0;display:flex;flex-direction:column;align-items:center;gap:2px}
 .customer-bottom a b{font-size:23px;line-height:1.1;color:#ed0870}
 .wa-float{position:fixed;right:13px;bottom:78px;z-index:19;background:#0bbd45;color:#fff;text-decoration:none;font-weight:900;padding:11px 17px;border-radius:30px;box-shadow:0 4px 12px #0002}
-@media(max-width:390px){header{padding-left:100px;min-height:135px}.brand-logo img{width:75px;height:75px}.hero{min-height:180px}.hero h2{font-size:27px}.hero p{font-size:11px}#menuList .card img{height:112px}}
-@media(min-width:650px){#menuList{grid-template-columns:repeat(3,minmax(0,1fr))}#menuList .card img{height:180px}.hero{min-height:230px}.hero:after{right:9%;font-size:230px}}
+@media(max-width:390px){header{padding-left:100px;min-height:135px}.brand-logo img{width:75px;height:75px}.hero{min-height:180px}.hero h2{font-size:27px}.hero p{font-size:11px}#menuList{gap:8px 4px}#menuList .card{padding:6px 1px}#menuList .card img{width:64px;height:64px}}
+@media(min-width:650px){#menuList{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 10px}#menuList .card img{width:100px;height:100px}.hero{min-height:230px}.hero:after{right:9%;font-size:230px}}
 </style>
 </head>
 <body>
