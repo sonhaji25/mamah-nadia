@@ -26,6 +26,10 @@ label{font-weight:bold;font-size:14px}h2{font-size:20px;margin:5px 0 12px}
 @media(max-width:430px){.card img{width:82px;height:82px}.card{gap:9px;padding:11px}}
 </style>
 </head>
+  <link rel="manifest" href="/mamah-nadia/manifest.json">
+<meta name="theme-color" content="#16733b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <body>
 <header>
   <div class="brand-logo">MAMAH NADIA</div>
@@ -204,6 +208,14 @@ function resetMenuForm(){["menuId","menuName","menuPrice","menuStock","menuPhoto
 el("cancelEdit").onclick=resetMenuForm;
 window.deleteMenu=async id=>{if(!confirm("Hapus menu ini?"))return;const {error}=await sb.from("menus").delete().eq("id",id);alert(error?"Gagal menghapus: "+error.message:"Menu berhasil dihapus.");await loadAdminMenus();await loadMenus();};
 (async()=>{if(isAdmin)await showAdmin();else await loadMenus();})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/mamah-nadia/sw.js")
+      .catch(error => console.log("PWA error:", error));
+  });
+}
 </script>
 </body>
 </html>
