@@ -142,16 +142,6 @@ window.editMenu=id=>{const m=menus.find(x=>x.id===id);if(!m){sb.from("menus").se
 function fillMenu(m){if(!m)return;el("menuId").value=m.id;el("menuName").value=m.nama;el("menuPrice").value=m.harga;el("menuStock").value=m.stok;el("menuPhotoUrl").value=m.foto||"";el("menuActive").checked=m.aktif;el("formTitle").textContent="Edit Menu"}
 function resetMenuForm(){["menuId","menuName","menuPrice","menuStock","menuPhotoUrl"].forEach(id=>el(id).value="");el("menuPhoto").value="";el("menuActive").checked=true;el("formTitle").textContent="Tambah Menu";el("menuMsg").textContent=""}
 el("cancelEdit").onclick=resetMenuForm;
-el("saveMenu").onclick=async()=>{
- const id=el("menuId").value,name=el("menuName").value.trim(),price=Number(el("menuPrice").value),stock=Number(el("menuStock").value);
- if(!name||price<0||!Number.isInteger(price)||stock<0||!Number.isInteger(stock)){el("menuMsg").textContent="Isi nama, harga, dan stok dengan benar.";return}
- let foto=el("menuPhotoUrl").value.trim(),file=el("menuPhoto").files[0];
- if(file){const ext=(file.name.split(".").pop()||"jpg").toLowerCase(),path=Date.now()+"-"+Math.random().toString(36).slice(2)+"."+ext;const {error:upErr}=await sb.storage.from("foto-menu").upload(path,file,{upsert:false});if(upErr){el("menuMsg").textContent="Upload foto gagal: "+upErr.message;return}foto=sb.storage.from("foto-menu").getPublicUrl(path).data.publicUrl}
- const payload={nama:name,harga:price,stok,aktif:el("menuActive").checked,foto:foto||null};
- const result=id?await sb.from("menus").update(payload).eq("id",Number(id)):await sb.from("menus").insert(payload);
- if(result.error){el("menuMsg").textContent=result.error.message;return}
- el("menuMsg").textContent="Menu tersimpan.";resetMenuForm();loadAdminMenus();loadMenus();showTab("menus");
-};
 window.deleteMenu=async id=>{if(!confirm("Hapus menu ini?"))return;const {error}=await sb.from("menus").delete().eq("id",id);alert(error?error.message:"Menu dihapus.");loadAdminMenus();loadMenus()};
 (async()=>{if(isAdmin)await showAdmin();else await loadMenus()})();
 </script>
