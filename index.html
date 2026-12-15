@@ -84,7 +84,7 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
         <button data-tab="menus">Kelola Menu</button>
         <button data-tab="add">Tambah Menu</button>
       </div>
-      <div id="ordersTab"><h2>Pesanan Masuk</h2><div id="ordersList">Memuat...</div></div>
+      <div id="ordersTab"><h2>Pesanan Masuk <span id="newOrderBadge" class="status hidden">0 baru</span></h2><div id="orderNotice" class="panel hidden" style="background:#e8f5e9;color:#14532d;font-weight:bold">Ada pesanan baru!</div><p class="muted">Dashboard memeriksa pesanan baru otomatis setiap 8 detik.</p><div id="ordersList">Memuat...</div></div>
       <div id="menusTab" class="hidden"><h2>Daftar Menu</h2><div id="adminMenuList"></div></div>
       <div id="addTab" class="hidden">
         <h2 id="formTitle">Tambah Menu</h2>
@@ -124,8 +124,9 @@ const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({
 
 let menus = [];
 let cart = {};
-let cartSpice = {};
-const LEVEL_PEDAS = ["Tidak pedas", "Sedang", "Pedas"];
+let knownOrderIds = new Set();
+let orderPolling = null;
+let newOrderCount = 0;
 const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
 
 if (isAdmin) {
@@ -172,10 +173,6 @@ window.addCart = id => {
   renderCart();
 };
 
-window.setSpice = (id, value) => {
-  if (LEVEL_PEDAS.includes(value)) cartSpice[id] = value;
-};
-
 window.changeQty = (id, delta) => {
   const m = menus.find(x => Number(x.id) === Number(id));
   if (!m) return;
@@ -191,9 +188,7 @@ function renderCart() {
     const qty = Number(cart[m.id]);
     const subtotal = Number(m.harga) * qty;
     total += subtotal;
-    const level = cartSpice[m.id] || "Sedang";
-    return `<div style="padding:8px 0">
-      <div class="row">
+    return `<div class="row">
       <span>${safe(m.nama)}<br><small>${rupiah(m.harga)}</small></span>
       <div class="qty">
         <button class="secondary" onclick="changeQty(${Number(m.id)},-1)">−</button>
@@ -201,11 +196,6 @@ function renderCart() {
         <button class="secondary" onclick="changeQty(${Number(m.id)},1)">+</button>
       </div>
       <b>${rupiah(subtotal)}</b>
-      </div>
-      <label style="display:block;margin-top:8px">Tingkat kepedasan</label>
-      <select aria-label="Tingkat kepedasan ${safe(m.nama)}" onchange="setSpice(${Number(m.id)},this.value)">
-        ${LEVEL_PEDAS.map(v => `<option value="${v}" ${level === v ? "selected" : ""}>${v}</option>`).join("")}
-      </select>
     </div>`;
   }).join("<hr>") : "Belum ada pesanan.";
   el("total").textContent = rupiah(total);
@@ -216,7 +206,7 @@ el("sendOrder").onclick = async () => {
   const nomor = el("custPhone").value.trim();
   const items = Object.entries(cart)
     .filter(([,qty]) => Number(qty) > 0)
-    .map(([id,qty]) => ({id:Number(id), qty:Number(qty), level_pedas:cartSpice[id] || "Sedang"}));
+    .map(([id,qty]) => ({id:Number(id), qty:Number(qty)}));
 
   if (!nama) { el("shopMsg").textContent = "Nama pelanggan harus diisi."; return; }
   if (!items.length) { el("shopMsg").textContent = "Pilih menu terlebih dahulu."; return; }
@@ -240,13 +230,12 @@ el("sendOrder").onclick = async () => {
       const m = chosen.find(x => Number(x.id) === i.id);
       const sub = Number(m.harga) * i.qty;
       total += sub;
-      return `${m.nama} x ${i.qty} (${i.level_pedas}) = ${rupiah(sub)}`;
+      return `${m.nama} x ${i.qty} = ${rupiah(sub)}`;
     }).join("\n");
     const pesan = `Halo, saya ${nama} ingin memesan:\n${detail}\nTotal: ${rupiah(total)}\nNomor pesanan: #${data}`;
     const waUrl = "https://wa.me/" + NOMOR_WA_TOKO + "?text=" + encodeURIComponent(pesan);
 
     cart = {};
-    cartSpice = {};
     renderCart();
     el("shopMsg").textContent = "Pesanan berhasil dicatat. Nomor pesanan: #" + data + ". Membuka WhatsApp...";
     await loadMenus();
@@ -276,13 +265,18 @@ async function showAdmin() {
   el("adminApp").classList.toggle("hidden", !logged);
   el("logout").classList.toggle("hidden", !logged);
   if (logged) {
-    await loadOrders();
+    await loadOrders(true);
     await loadAdminMenus();
+    if (orderPolling) clearInterval(orderPolling);
+    orderPolling = setInterval(() => loadOrders(false), 8000);
+  } else if (orderPolling) {
+    clearInterval(orderPolling); orderPolling = null;
   }
 }
 
 el("logout").onclick = async () => {
   await sb.auth.signOut();
+  if (orderPolling) { clearInterval(orderPolling); orderPolling = null; }
   await showAdmin();
 };
 
@@ -300,22 +294,51 @@ function showTab(tab) {
   if (tab === "menus") loadAdminMenus();
 }
 
-async function loadOrders() {
+async function loadOrders(initial = false) {
   const box = el("ordersList");
   box.textContent = "Memuat...";
   const {data, error} = await sb.from("pesanan").select("*")
     .order("created_at", {ascending:false});
   if (error) { box.textContent = "Gagal memuat pesanan: " + error.message; return; }
 
-  box.innerHTML = data && data.length ? data.map(o => `
+  const rows = data || [];
+  const fresh = rows.filter(o => !knownOrderIds.has(String(o.id)));
+  if (knownOrderIds.size && fresh.length && !initial) {
+    newOrderCount += fresh.length;
+    el("newOrderBadge").textContent = newOrderCount + " baru";
+    el("newOrderBadge").classList.remove("hidden");
+    el("orderNotice").textContent = "🔔 Ada " + fresh.length + " pesanan baru masuk!";
+    el("orderNotice").classList.remove("hidden");
+    playOrderBeep();
+    if ("Notification" in window && Notification.permission === "granted") {
+      new Notification("Pesanan baru - MAMAH NADIA", { body: fresh.length + " pesanan baru masuk ke dashboard." });
+    }
+  }
+  rows.forEach(o => knownOrderIds.add(String(o.id)));
+
+  box.innerHTML = rows.length ? rows.map(o => `
     <div class="card" style="display:block">
       <b>Pesanan #${safe(o.id)} — ${safe(o.nama_pelanggan)}</b>
       <p class="muted">${o.created_at ? new Date(o.created_at).toLocaleString("id-ID") : ""} · ${safe(o.nomor_wa || "-")}</p>
-      <p>${Array.isArray(o.detail) ? o.detail.map(d => `${safe(d.nama)} × ${safe(d.qty)} — ${safe(d.level_pedas || "Sedang")} (${rupiah(d.subtotal)})`).join("<br>") : "Rincian tidak tersedia"}</p>
+      <p>${Array.isArray(o.detail) ? o.detail.map(d => `${safe(d.nama)} × ${safe(d.qty)} (${rupiah(d.subtotal)})`).join("<br>") : "Rincian tidak tersedia"}</p>
       <b>Total: ${rupiah(o.total)}</b>
       <p>Status: <span class="status">${safe(o.status)}</span></p>
       ${o.status === "menunggu" ? `<button onclick="approve(${Number(o.id)})">Setujui</button> <button class="danger" onclick="reject(${Number(o.id)})">Tolak</button>` : ""}
     </div>`).join("") : "Belum ada pesanan.";
+}
+
+function playOrderBeep() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.frequency.value = 880; gain.gain.value = 0.12;
+    osc.start(); osc.stop(ctx.currentTime + 0.25);
+    osc.onended = () => ctx.close();
+  } catch (e) { /* Bunyi bisa diblokir browser sampai ada interaksi pengguna. */ }
 }
 
 window.approve = async id => {
