@@ -49,6 +49,19 @@ h2{font-size:20px;color:#8d123f;margin:3px 0 11px;font-weight:950}
 .sold{color:var(--red);font-weight:850}.status{display:inline-block;padding:5px 10px;border-radius:30px;background:#fff2d5;color:#765515;font-size:12px;font-weight:800}
 button{border:0;border-radius:30px;padding:10px 14px;background:linear-gradient(135deg,#ff1680,#d90062);color:white;font-weight:900;cursor:pointer;box-shadow:0 3px 9px #b20d5b20}
 #menuList .card>button{width:100%;border-radius:30px;padding:6px 5px;font-size:11px;box-shadow:none}
+#menuList .card img,.menu-photo-fallback{cursor:pointer}
+.spice-modal{position:fixed;inset:0;z-index:100;background:#26081799;display:none;align-items:center;justify-content:center;padding:18px}
+.spice-modal.show{display:flex}
+.spice-box{width:min(100%,390px);background:#fff;border-radius:24px;padding:20px;box-shadow:0 18px 55px #26081755;text-align:center;position:relative}
+.spice-box img{width:112px;height:112px;object-fit:cover;border-radius:50%;border:4px solid #fff;outline:3px solid #f6a5cb}
+.spice-box h3{margin:12px 0 4px;color:#8d123f;font-size:21px}
+.spice-box .modal-price{color:#ed0870;font-weight:950;margin-bottom:12px}
+.spice-box label{display:block;text-align:left;margin:10px 0 4px}
+.spice-box select{margin:4px 0 12px}
+.modal-close{position:absolute;right:13px;top:13px;background:#ffe5f0;color:#a31352;padding:7px 12px}
+.modal-qty{display:flex;align-items:center;justify-content:center;gap:18px;margin:8px 0 15px}
+.modal-qty button{min-width:38px}
+#modalAdd{width:100%;padding:13px;font-size:15px}
 button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#ffe5f0;color:#a31352;box-shadow:none}.danger{background:#bd3030;color:white}
 input,textarea,select{width:100%;padding:11px;border:1px solid var(--pink-line);border-radius:11px;margin:6px 0 12px;font:inherit;background:#fffafd;color:var(--ink)}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
@@ -93,7 +106,7 @@ label{font-weight:750;font-size:12px}hr{border:0;border-top:1px solid var(--pink
     <label>Nomor WhatsApp</label><input id="custPhone" placeholder="08xxxxxxxxxx" inputmode="tel" autocomplete="tel">
     <label>Alamat lengkap pengiriman</label><textarea id="custAddress" rows="3" placeholder="Nama jalan, nomor rumah, RT/RW, desa/kelurahan, kecamatan, kota, dan patokan rumah"></textarea>
     <button id="sendOrder">Kirim Pesanan</button>
-    <p class="muted">Pesanan dicatat ke dashboard admin. Stok berkurang setelah admin menyetujui pesanan. Rincian pesanan dan alamat akan dibuka di WhatsApp toko.</p>
+    <p class="muted">Pemesanan dilakukan dari keranjang. Pesanan dicatat ke dashboard admin dan rincian pesanan dikirim ke WhatsApp toko. Stok berkurang setelah admin menyetujui pesanan.</p>
     <div id="shopMsg" class="muted"></div>
   </div>
 </section>
@@ -142,10 +155,30 @@ label{font-weight:750;font-size:12px}hr{border:0;border-top:1px solid var(--pink
   </div>
 </section>
 </main>
+<div id="spiceModal" class="spice-modal" role="dialog" aria-modal="true" aria-labelledby="modalMenuName">
+  <div class="spice-box">
+    <button type="button" class="modal-close" onclick="closeSpiceModal()" aria-label="Tutup">✕</button>
+    <img id="modalMenuPhoto" src="" alt="">
+    <h3 id="modalMenuName">Nama menu</h3>
+    <div class="modal-price" id="modalMenuPrice"></div>
+    <label for="modalSpice">Pilih level pedas (gratis)</label>
+    <select id="modalSpice">
+      <option value="Tidak pedas">Tidak pedas</option>
+      <option value="Sedang">Sedang</option>
+      <option value="Pedas">Pedas</option>
+    </select>
+    <div class="modal-qty">
+      <button type="button" class="secondary" onclick="changeModalQty(-1)">−</button>
+      <b id="modalQty">1</b>
+      <button type="button" onclick="changeModalQty(1)">＋</button>
+    </div>
+    <button type="button" id="modalAdd" onclick="confirmModalAdd()">🛒 Tambah ke Keranjang</button>
+  </div>
+</div>
 <div id="customerNav" class="customer-bottom">
   <a href="#"><b>⌂</b>Beranda</a><a href="#menuPanel"><b>🍴</b>Menu</a><a href="#cartPanel"><b>🛒</b>Keranjang</a><a href="#cartPanel"><b>♧</b>Pesanan</a><a href="?admin=1"><b>☰</b>Akun</a>
 </div>
-<a id="whatsappShortcut" class="wa-float" href="https://wa.me/6287743626145" target="_blank" rel="noopener">◉ Chat Kami</a>
+
 <script>
 "use strict";
 const SUPABASE_URL="https://kglvczuevnodfrqgqtpu.supabase.co";
@@ -158,7 +191,7 @@ const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",m
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let menus=[],cart={},spiceLevels={},knownOrderIds=new Set(),orderPolling=null,newOrderCount=0,storeSettings={nama_toko:"MAMAH NADIA",judul:"Pesan Cireng",tagline:"Cireng Rujak & Seblak Cireng",logo_url:"",tema:"emerald"};
 const isAdmin=new URLSearchParams(location.search).get("admin")==="1";
-if(isAdmin){el("shop").classList.add("hidden");el("admin").classList.remove("hidden");el("customerNav").classList.add("hidden");el("whatsappShortcut").classList.add("hidden");}
+if(isAdmin){el("shop").classList.add("hidden");el("admin").classList.remove("hidden");el("customerNav").classList.add("hidden");}
 function applyStoreSettings(){
   el("brandName").textContent=storeSettings.nama_toko||"MAMAH NADIA";
   el("storeTitle").textContent=storeSettings.judul||"Pesan Cireng";
@@ -185,29 +218,48 @@ async function loadMenus(){
   Object.keys(cart).forEach(key=>{const id=key.split("::")[0],m=menus.find(x=>String(x.id)===id);if(!m||Number(m.stok)<=0)delete cart[key];});
   renderMenus();renderCart();
 }
+let selectedMenuId=null,modalQty=1;
 function renderMenus(){
   el("menuList").innerHTML=menus.length?menus.map(m=>{
-    const qty=Object.entries(cart).filter(([k])=>k.startsWith(String(m.id)+"::")).reduce((s,[,v])=>s+Number(v),0);
+    const photo=m.foto
+      ? `<img src="${safe(m.foto)}" onclick="openSpiceModal(${Number(m.id)})" onerror="this.style.display='none'" alt="${safe(m.nama)}" role="button" tabindex="0">`
+      : `<div class="menu-photo-fallback" onclick="openSpiceModal(${Number(m.id)})" role="button" tabindex="0" style="width:clamp(58px,19vw,88px);height:clamp(58px,19vw,88px);border-radius:50%;background:#ffe6f1;display:grid;place-items:center;color:#c35a86;font-size:34px;border:3px solid #fff;outline:2px solid #f6a5cb">🥟</div>`;
     return `<div class="card">
-      ${m.foto?`<img src="${safe(m.foto)}" onerror="this.style.display='none'" alt="${safe(m.nama)}">`:`<div style="width:100%;height:128px;border-radius:12px;background:#ffe6f1;display:grid;place-items:center;color:#c35a86;font-size:42px">🥟</div>`}
-      <div class="info"><div class="name">${safe(m.nama)}</div><div class="price">${rupiah(m.harga)}</div>
-        <div class="${Number(m.stok)>0?"muted":"sold"}">${Number(m.stok)>0?"Stok tersedia: "+Number(m.stok):"STOK HABIS"}</div>
-        <label for="spice-${Number(m.id)}">Level pedas (gratis)</label>
-        <select id="spice-${Number(m.id)}" onchange="setSpice(${Number(m.id)},this.value)" ${Number(m.stok)<=0?"disabled":""}>
-          <option value="Tidak pedas" ${spiceLevels[m.id]==="Tidak pedas"?"selected":""}>Tidak pedas</option>
-          <option value="Sedang" ${spiceLevels[m.id]==="Sedang"?"selected":""}>Sedang</option>
-          <option value="Pedas" ${spiceLevels[m.id]==="Pedas"?"selected":""}>Pedas</option>
-        </select>
-      </div>
-      <div class="qty" style="justify-content:center;width:100%">
-        <button class="secondary" onclick="changeQty(${Number(m.id)},'${safe(spiceLevels[m.id]||"Tidak pedas")}',-1)">−</button>
-        <b>${qty}</b>
-        <button onclick="addCart(${Number(m.id)})" ${Number(m.stok)<=0?"disabled":""}>＋</button>
-      </div>
-      <button ${Number(m.stok)<=0?"disabled":""} onclick="addCart(${Number(m.id)})">🛒 Tambah</button>
+      ${photo}
+      <div class="info"><div class="name">${safe(m.nama)}</div><div class="price">${rupiah(m.harga)}</div></div>
     </div>`;
   }).join(""):"Belum ada menu tersedia.";
 }
+window.openSpiceModal=id=>{
+  const m=menus.find(x=>Number(x.id)===Number(id));if(!m||Number(m.stok)<=0){alert("Maaf, stok menu ini habis.");return;}
+  selectedMenuId=Number(id);modalQty=1;
+  el("modalMenuPhoto").src=m.foto||"";
+  el("modalMenuPhoto").style.visibility=m.foto?"visible":"hidden";
+  el("modalMenuName").textContent=m.nama;
+  el("modalMenuPrice").textContent=rupiah(m.harga);
+  el("modalSpice").value=spiceLevels[id]||"Tidak pedas";
+  el("modalQty").textContent=modalQty;
+  el("spiceModal").classList.add("show");
+};
+window.closeSpiceModal=()=>{el("spiceModal").classList.remove("show");selectedMenuId=null;};
+window.changeModalQty=delta=>{
+  if(!selectedMenuId)return;
+  const m=menus.find(x=>Number(x.id)===selectedMenuId);if(!m)return;
+  modalQty=Math.max(1,Math.min(Number(m.stok)||1,modalQty+delta));
+  el("modalQty").textContent=modalQty;
+};
+window.confirmModalAdd=()=>{
+  const id=selectedMenuId,m=menus.find(x=>Number(x.id)===Number(id));if(!m)return;
+  const level=el("modalSpice").value;
+  if(!["Tidak pedas","Sedang","Pedas"].includes(level))return;
+  const key=cartKey(id,level);
+  const totalMenu=Object.entries(cart).filter(([k])=>k.startsWith(String(id)+"::")).reduce((sum,[,qty])=>sum+Number(qty),0);
+  if(totalMenu+modalQty>Number(m.stok)){alert("Jumlah melebihi stok tersedia.");return;}
+  spiceLevels[id]=level;cart[key]=(cart[key]||0)+modalQty;
+  renderCart();closeSpiceModal();
+  el("cartPanel").scrollIntoView({behavior:"smooth",block:"start"});
+};
+el("spiceModal").addEventListener("click",e=>{if(e.target===el("spiceModal"))closeSpiceModal();});
 function cartKey(id,level){return String(id)+"::"+level;}
 window.setSpice=(id,value)=>{if(!["Tidak pedas","Sedang","Pedas"].includes(value))return;spiceLevels[id]=value;};
 window.addCart=id=>{
