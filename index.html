@@ -124,6 +124,7 @@ const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({
 
 let menus = [];
 let cart = {};
+let spiceLevels = {};
 let knownOrderIds = new Set();
 let orderPolling = null;
 let newOrderCount = 0;
@@ -143,6 +144,7 @@ async function loadMenus() {
     return;
   }
   menus = data || [];
+  menus.forEach(m => { if (!spiceLevels[m.id]) spiceLevels[m.id] = "Tidak pedas"; });
   // Hapus isi keranjang untuk menu yang sudah tidak aktif atau terhapus.
   Object.keys(cart).forEach(id => {
     const m = menus.find(x => String(x.id) === String(id));
@@ -161,10 +163,22 @@ function renderMenus() {
         <div class="name">${safe(m.nama)}</div>
         <div class="price">${rupiah(m.harga)}</div>
         <div class="${Number(m.stok)>0 ? "muted" : "sold"}">${Number(m.stok)>0 ? "Stok tersedia: "+Number(m.stok) : "STOK HABIS"}</div>
+        <label for="spice-${Number(m.id)}">Pilih tingkat pedas (gratis)</label>
+        <select id="spice-${Number(m.id)}" onchange="setSpice(${Number(m.id)}, this.value)" ${Number(m.stok)<=0 ? "disabled" : ""}>
+          <option value="Tidak pedas" ${spiceLevels[m.id] === "Tidak pedas" ? "selected" : ""}>Tidak pedas</option>
+          <option value="Sedang" ${spiceLevels[m.id] === "Sedang" ? "selected" : ""}>Sedang</option>
+          <option value="Pedas" ${spiceLevels[m.id] === "Pedas" ? "selected" : ""}>Pedas</option>
+        </select>
       </div>
       <button ${Number(m.stok)<=0 ? "disabled" : ""} onclick="addCart(${Number(m.id)})">Tambah</button>
     </div>`).join("") : "Belum ada menu tersedia.";
 }
+
+window.setSpice = (id, value) => {
+  if (!["Tidak pedas", "Sedang", "Pedas"].includes(value)) return;
+  spiceLevels[id] = value;
+  renderCart();
+};
 
 window.addCart = id => {
   const m = menus.find(x => Number(x.id) === Number(id));
@@ -189,7 +203,7 @@ function renderCart() {
     const subtotal = Number(m.harga) * qty;
     total += subtotal;
     return `<div class="row">
-      <span>${safe(m.nama)}<br><small>${rupiah(m.harga)}</small></span>
+      <span>${safe(m.nama)}<br><small>${rupiah(m.harga)} · ${safe(spiceLevels[m.id] || "Tidak pedas")}</small></span>
       <div class="qty">
         <button class="secondary" onclick="changeQty(${Number(m.id)},-1)">−</button>
         ${qty}
@@ -206,7 +220,7 @@ el("sendOrder").onclick = async () => {
   const nomor = el("custPhone").value.trim();
   const items = Object.entries(cart)
     .filter(([,qty]) => Number(qty) > 0)
-    .map(([id,qty]) => ({id:Number(id), qty:Number(qty)}));
+    .map(([id,qty]) => ({id:Number(id), qty:Number(qty), level_pedas:spiceLevels[id] || "Tidak pedas"}));
 
   if (!nama) { el("shopMsg").textContent = "Nama pelanggan harus diisi."; return; }
   if (!items.length) { el("shopMsg").textContent = "Pilih menu terlebih dahulu."; return; }
@@ -230,7 +244,7 @@ el("sendOrder").onclick = async () => {
       const m = chosen.find(x => Number(x.id) === i.id);
       const sub = Number(m.harga) * i.qty;
       total += sub;
-      return `${m.nama} x ${i.qty} = ${rupiah(sub)}`;
+      return `${m.nama} (${i.level_pedas}) x ${i.qty} = ${rupiah(sub)}`;
     }).join("\n");
     const pesan = `Halo, saya ${nama} ingin memesan:\n${detail}\nTotal: ${rupiah(total)}\nNomor pesanan: #${data}`;
     const waUrl = "https://wa.me/" + NOMOR_WA_TOKO + "?text=" + encodeURIComponent(pesan);
@@ -320,7 +334,7 @@ async function loadOrders(initial = false) {
     <div class="card" style="display:block">
       <b>Pesanan #${safe(o.id)} — ${safe(o.nama_pelanggan)}</b>
       <p class="muted">${o.created_at ? new Date(o.created_at).toLocaleString("id-ID") : ""} · ${safe(o.nomor_wa || "-")}</p>
-      <p>${Array.isArray(o.detail) ? o.detail.map(d => `${safe(d.nama)} × ${safe(d.qty)} (${rupiah(d.subtotal)})`).join("<br>") : "Rincian tidak tersedia"}</p>
+      <p>${Array.isArray(o.detail) ? o.detail.map(d => `${safe(d.nama)} — ${safe(d.level_pedas || "Tidak pedas")} × ${safe(d.qty)} (${rupiah(d.subtotal)})`).join("<br>") : "Rincian tidak tersedia"}</p>
       <b>Total: ${rupiah(o.total)}</b>
       <p>Status: <span class="status">${safe(o.status)}</span></p>
       ${o.status === "menunggu" ? `<button onclick="approve(${Number(o.id)})">Setujui</button> <button class="danger" onclick="reject(${Number(o.id)})">Tolak</button>` : ""}
