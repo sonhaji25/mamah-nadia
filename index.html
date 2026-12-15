@@ -14,7 +14,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(180deg,#edf5ef 0,#f8faf8 260px);font-family:system-ui,-apple-system,Arial,sans-serif;color:var(--ink)}
 header{background:linear-gradient(135deg,#043f2a,#087443 62%,#15965d);color:#fff;text-align:center;padding:28px 16px 24px;border-bottom:4px solid var(--gold);border-radius:0 0 26px 26px;box-shadow:0 8px 25px #064b3225}
-.brand-logo{font-size:29px;font-weight:950;letter-spacing:2.5px;text-shadow:0 2px 8px #0005;margin-bottom:8px}
+.brand-logo{font-size:29px;font-weight:950;letter-spacing:2.5px;text-shadow:0 2px 8px #0005;margin-bottom:8px}.brand-logo img{width:76px;height:76px;object-fit:contain;border-radius:18px;background:#fff;padding:4px;display:block;margin:0 auto 8px}.theme-navy{--green:#2456a6;--dark:#173b78;--light:#eaf0fb;--gold:#c8a75b}.theme-rose{--green:#a83c65;--dark:#70233f;--light:#faedf2;--gold:#d7a1b4}.theme-emerald{--green:#087443;--dark:#064b32;--light:#eaf4ed;--gold:#d7b45a}
 header h1{font-size:24px;margin:0 0 5px;font-weight:850}header p{margin:0;color:#e5f4e9}
 .toplink{display:inline-block;margin-top:14px;padding:9px 15px;border:1px solid #ffffff80;border-radius:30px;color:#fff;text-decoration:none;background:#ffffff18;font-size:13px}
 main{max-width:780px;margin:auto;padding:15px}
@@ -39,8 +39,8 @@ label{font-weight:750;font-size:13px}hr{border:0;border-top:1px solid #e9efea;ma
 </head>
 <body>
 <header>
-  <div class="brand-logo">MAMAH NADIA</div>
-  <h1>Pesan Cireng</h1><p>Cireng Rujak &amp; Seblak Cireng</p>
+  <div class="brand-logo" id="brandLogo"><span id="brandName">MAMAH NADIA</span></div>
+  <h1 id="storeTitle">Pesan Cireng</h1><p id="storeTagline">Cireng Rujak &amp; Seblak Cireng</p>
   <a class="toplink" href="?admin=1">Masuk Dashboard Admin</a>
 </header>
 <main>
@@ -67,7 +67,7 @@ label{font-weight:750;font-size:13px}hr{border:0;border-top:1px solid #e9efea;ma
       <button id="login">Masuk</button><div id="loginMsg" class="muted"></div>
     </div>
     <div id="adminApp" class="hidden">
-      <div class="adminnav"><button data-tab="orders">Pesanan</button><button data-tab="menus">Kelola Menu</button><button data-tab="add">Tambah Menu</button></div>
+      <div class="adminnav"><button data-tab="orders">Pesanan</button><button data-tab="menus">Kelola Menu</button><button data-tab="add">Tambah Menu</button><button data-tab="settings">Pengaturan</button></div>
       <div id="ordersTab">
         <h2>Pesanan Masuk <span id="newOrderBadge" class="status hidden">0 baru</span></h2>
         <div id="orderNotice" class="panel hidden" style="background:#eaf5ec;color:#14532d;font-weight:bold">Ada pesanan baru!</div>
@@ -84,6 +84,20 @@ label{font-weight:750;font-size:13px}hr{border:0;border-top:1px solid #e9efea;ma
         <label><input id="menuActive" type="checkbox" checked style="width:auto;margin-right:7px">Menu aktif</label><br><br>
         <button id="saveMenu">Simpan Menu</button> <button id="cancelEdit" class="secondary">Batal</button><div id="menuMsg" class="muted"></div>
       </div>
+      <div id="settingsTab" class="hidden">
+        <h2>Pengaturan Toko</h2>
+        <p class="muted">Ubah identitas dan warna aplikasi. Perubahan logo dan tampilan akan terlihat di halaman pelanggan.</p>
+        <label>Nama toko</label><input id="settingName" maxlength="60" placeholder="MAMAH NADIA">
+        <label>Judul halaman</label><input id="settingTitle" maxlength="80" placeholder="Pesan Cireng">
+        <label>Keterangan toko</label><input id="settingTagline" maxlength="120" placeholder="Cireng Rujak & Seblak Cireng">
+        <label>Logo toko (pilih gambar dari HP)</label><input id="settingLogoFile" type="file" accept="image/*">
+        <div id="logoPreview" class="muted">Logo saat ini belum dipilih.</div>
+        <label>Warna tampilan</label><select id="settingTheme"><option value="emerald">Hijau emerald & emas</option><option value="navy">Biru elegan</option><option value="rose">Merah muda elegan</option></select>
+        <button id="saveSettings">Simpan Pengaturan</button><div id="settingsMsg" class="muted"></div>
+        <hr><h2>Ganti Email Admin</h2><p class="muted">Supabase akan mengirim email konfirmasi ke alamat baru. Email berubah setelah konfirmasi.</p>
+        <label>Email admin baru</label><input id="newAdminEmail" type="email" placeholder="emailbaru@contoh.com">
+        <button id="changeAdminEmail" class="secondary">Kirim Permintaan Ganti Email</button>
+      </div>
     </div>
   </div>
 </section>
@@ -93,13 +107,28 @@ label{font-weight:750;font-size:13px}hr{border:0;border-top:1px solid #e9efea;ma
 const SUPABASE_URL="https://kglvczuevnodfrqgqtpu.supabase.co";
 const SUPABASE_KEY="sb_publishable_wqw1ey8CfGvHq8p5x-S6xQ_96jp6iES";
 const NOMOR_WA_TOKO="6287743626145";
+const ADMIN_UID="c1595bb1-661d-439e-b4d0-3358bce95389";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const el=id=>document.getElementById(id);
 const rupiah=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Number(n)||0);
 const safe=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let menus=[],cart={},spiceLevels={},knownOrderIds=new Set(),orderPolling=null,newOrderCount=0;
+let menus=[],cart={},spiceLevels={},knownOrderIds=new Set(),orderPolling=null,newOrderCount=0,storeSettings={nama_toko:"MAMAH NADIA",judul:"Pesan Cireng",tagline:"Cireng Rujak & Seblak Cireng",logo_url:"",tema:"emerald"};
 const isAdmin=new URLSearchParams(location.search).get("admin")==="1";
 if(isAdmin){el("shop").classList.add("hidden");el("admin").classList.remove("hidden");}
+function applyStoreSettings(){
+  el("brandName").textContent=storeSettings.nama_toko||"MAMAH NADIA";
+  el("storeTitle").textContent=storeSettings.judul||"Pesan Cireng";
+  el("storeTagline").textContent=storeSettings.tagline||"Cireng Rujak & Seblak Cireng";
+  document.body.classList.remove("theme-emerald","theme-navy","theme-rose");
+  document.body.classList.add("theme-"+( ["emerald","navy","rose"].includes(storeSettings.tema)?storeSettings.tema:"emerald"));
+  const logo=el("brandLogo");logo.querySelector("img")?.remove();
+  if(storeSettings.logo_url){const img=document.createElement("img");img.src=storeSettings.logo_url;img.alt="Logo "+(storeSettings.nama_toko||"MAMAH NADIA");logo.prepend(img);}
+}
+async function loadStoreSettings(){
+  const {data,error}=await sb.from("pengaturan_toko").select("*").eq("id",1).maybeSingle();
+  if(!error&&data)storeSettings={...storeSettings,...data};
+  applyStoreSettings();
+}
 async function loadMenus(){
   el("menuList").textContent="Memuat menu...";
   const {data,error}=await sb.from("menus").select("*").eq("aktif",true).order("id");
@@ -175,12 +204,12 @@ el("login").onclick=async()=>{
 async function showAdmin(){
   const {data:{session}}=await sb.auth.getSession(),logged=!!session;
   el("loginBox").classList.toggle("hidden",logged);el("adminApp").classList.toggle("hidden",!logged);el("logout").classList.toggle("hidden",!logged);
-  if(logged){await loadOrders(true);await loadAdminMenus();if(orderPolling)clearInterval(orderPolling);orderPolling=setInterval(()=>loadOrders(false),8000);}
+  if(logged){await loadStoreSettings();fillSettingsForm();await loadOrders(true);await loadAdminMenus();if(orderPolling)clearInterval(orderPolling);orderPolling=setInterval(()=>loadOrders(false),8000);}
   else if(orderPolling){clearInterval(orderPolling);orderPolling=null;}
 }
 el("logout").onclick=async()=>{await sb.auth.signOut();if(orderPolling){clearInterval(orderPolling);orderPolling=null;}await showAdmin();};
 document.querySelectorAll("[data-tab]").forEach(button=>{button.onclick=()=>{const tab=button.dataset.tab;if(tab==="add")resetMenuForm();showTab(tab);};});
-function showTab(tab){["orders","menus","add"].forEach(t=>el(t+"Tab").classList.toggle("hidden",t!==tab));if(tab==="orders")loadOrders();if(tab==="menus")loadAdminMenus();}
+function showTab(tab){["orders","menus","add","settings"].forEach(t=>el(t+"Tab").classList.toggle("hidden",t!==tab));if(tab==="orders")loadOrders();if(tab==="menus")loadAdminMenus();if(tab==="settings"){loadStoreSettings();fillSettingsForm();}}
 async function loadOrders(initial=false){
   const box=el("ordersList");box.textContent="Memuat...";
   const {data,error}=await sb.from("pesanan").select("*").order("created_at",{ascending:false}).limit(100);
@@ -244,7 +273,33 @@ function fillMenu(m){if(!m)return;el("menuId").value=m.id;el("menuName").value=m
 function resetMenuForm(){["menuId","menuName","menuPrice","menuStock","menuPhotoUrl"].forEach(id=>el(id).value="");el("menuPhoto").value="";el("menuActive").checked=true;el("formTitle").textContent="Tambah Menu";el("menuMsg").textContent="";}
 el("cancelEdit").onclick=resetMenuForm;
 window.deleteMenu=async id=>{if(!confirm("Hapus menu ini?"))return;const {error}=await sb.from("menus").delete().eq("id",id);alert(error?"Gagal menghapus: "+error.message:"Menu berhasil dihapus.");await loadAdminMenus();await loadMenus();};
-(async()=>{if(isAdmin)await showAdmin();else await loadMenus();})();
+
+function fillSettingsForm(){
+  el("settingName").value=storeSettings.nama_toko||"MAMAH NADIA";
+  el("settingTitle").value=storeSettings.judul||"Pesan Cireng";
+  el("settingTagline").value=storeSettings.tagline||"Cireng Rujak & Seblak Cireng";
+  el("settingTheme").value=storeSettings.tema||"emerald";
+  el("logoPreview").textContent=storeSettings.logo_url?"Logo saat ini tersimpan. Pilih gambar baru jika ingin menggantinya.":"Belum ada logo khusus. Nama toko akan tampil sebagai teks.";
+}
+el("saveSettings").onclick=async()=>{
+  const btn=el("saveSettings"),msg=el("settingsMsg");btn.disabled=true;msg.textContent="Menyimpan pengaturan...";
+  try{
+    const {data:{user}}=await sb.auth.getUser();if(!user||user.id!==ADMIN_UID)throw new Error("Akun ini tidak memiliki izin mengubah pengaturan toko.");
+    let logo_url=storeSettings.logo_url||"";const file=el("settingLogoFile").files[0];
+    if(file){if(!file.type.startsWith("image/"))throw new Error("Pilih file gambar.");if(file.size>5*1024*1024)throw new Error("Ukuran logo maksimal 5 MB.");const ext=(file.name.split(".").pop()||"png").toLowerCase().replace(/[^a-z0-9]/g,"")||"png";const path="logo-toko/brand-"+Date.now()+"."+ext;const {error:upErr}=await sb.storage.from("foto-menu").upload(path,file,{contentType:file.type,upsert:true});if(upErr)throw new Error("Upload logo gagal: "+upErr.message);logo_url=sb.storage.from("foto-menu").getPublicUrl(path).data.publicUrl;}
+    const payload={p_nama_toko:el("settingName").value.trim()||"MAMAH NADIA",p_judul:el("settingTitle").value.trim()||"Pesan Cireng",p_tagline:el("settingTagline").value.trim()||"Cireng Rujak & Seblak Cireng",p_logo_url:logo_url,p_tema:el("settingTheme").value};
+    const {error}=await sb.rpc("simpan_pengaturan_toko",payload);if(error)throw error;
+    storeSettings={id:1,nama_toko:payload.p_nama_toko,judul:payload.p_judul,tagline:payload.p_tagline,logo_url,tema:payload.p_tema};applyStoreSettings();fillSettingsForm();el("settingLogoFile").value="";msg.textContent="Pengaturan berhasil disimpan dan diterapkan.";
+  }catch(error){msg.textContent="Gagal menyimpan: "+(error.message||String(error));}
+  finally{btn.disabled=false;}
+};
+el("changeAdminEmail").onclick=async()=>{
+  const email=el("newAdminEmail").value.trim();if(!email){alert("Masukkan email admin baru.");return;}
+  const {data:{user}}=await sb.auth.getUser();if(!user||user.id!==ADMIN_UID){alert("Akun ini tidak memiliki izin.");return;}
+  const {error}=await sb.auth.updateUser({email});el("settingsMsg").textContent=error?"Gagal mengirim konfirmasi: "+error.message:"Permintaan dikirim. Buka email baru dan ikuti tautan konfirmasi Supabase.";
+};
+
+(async()=>{await loadStoreSettings();if(isAdmin)await showAdmin();else await loadMenus();})();
 </script>
 <script>
 if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("/mamah-nadia/sw.js").catch(error=>console.log("PWA error:",error));});}
