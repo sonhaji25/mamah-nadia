@@ -12,24 +12,9 @@
 <style>
 :root{--green:#087443;--dark:#064b32;--light:#eaf4ed;--gold:#d7b45a;--bg:#f4f8f5;--ink:#183629;--muted:#6c7c72;--red:#bd3030}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#edf5ef 0,#f8faf8 260px);font-family:system-ui,-apple-system,Arial,sans-serif;color:var(--ink)}
-header{background:linear-gradient(135deg,#043f2a,#087443 62%,#15965d);color:#fff;text-align:center;padding:28px 16px 24px;border-bottom:4px solid var(--gold);border-radius:0 0 26px 26px;box-shadow:0 8px 25px #064b3225}
+body{margin:0;background:linear-gradient(180deg,var(--light) 0,var(--bg) 300px);font-family:system-ui,-apple-system,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,var(--dark),var(--green) 62%,var(--green));color:#fff;text-align:center;padding:28px 16px 24px;border-bottom:4px solid var(--gold);border-radius:0 0 26px 26px;box-shadow:0 8px 25px #064b3225}
 .brand-logo{font-size:29px;font-weight:950;letter-spacing:2.5px;text-shadow:0 2px 8px #0005;margin-bottom:8px}.brand-logo img{width:76px;height:76px;object-fit:contain;border-radius:18px;background:#fff;padding:4px;display:block;margin:0 auto 8px}.theme-navy{--green:#2456a6;--dark:#173b78;--light:#eaf0fb;--gold:#c8a75b}.theme-rose{--green:#a83c65;--dark:#70233f;--light:#faedf2;--gold:#d7a1b4}.theme-emerald{--green:#087443;--dark:#064b32;--light:#eaf4ed;--gold:#d7b45a}
-/* Tema pilihan admin diterapkan ke seluruh tampilan pelanggan */
-body.theme-emerald{background:linear-gradient(180deg,#eaf4ed 0,#f8faf8 280px)}
-body.theme-emerald header{background:linear-gradient(135deg,#043f2a,#087443 62%,#15965d);border-bottom-color:#d7b45a}
-body.theme-emerald button:not(.secondary):not(.danger){background:linear-gradient(135deg,#087443,#0b9658)}
-body.theme-emerald .secondary{background:#eaf3ec;color:#075b39}
-body.theme-navy{background:linear-gradient(180deg,#eaf0fb 0,#f8faff 280px)}
-body.theme-navy header{background:linear-gradient(135deg,#142f62,#2456a6 62%,#4d83d5);border-bottom-color:#c8a75b}
-body.theme-navy button:not(.secondary):not(.danger){background:linear-gradient(135deg,#2456a6,#3978cf)}
-body.theme-navy .secondary{background:#eaf0fb;color:#173b78}
-body.theme-rose{background:linear-gradient(180deg,#faedf2 0,#fff9fb 280px)}
-body.theme-rose header{background:linear-gradient(135deg,#70233f,#a83c65 62%,#d46e93);border-bottom-color:#d7a1b4}
-body.theme-rose button:not(.secondary):not(.danger){background:linear-gradient(135deg,#a83c65,#cf5e87)}
-body.theme-rose .secondary{background:#faedf2;color:#70233f}
-body.theme-navy input:focus,body.theme-navy textarea:focus,body.theme-navy select:focus{outline-color:#2456a640}
-body.theme-rose input:focus,body.theme-rose textarea:focus,body.theme-rose select:focus{outline-color:#a83c6540}
 header h1{font-size:24px;margin:0 0 5px;font-weight:850}header p{margin:0;color:#e5f4e9}
 .toplink{display:inline-block;margin-top:14px;padding:9px 15px;border:1px solid #ffffff80;border-radius:30px;color:#fff;text-decoration:none;background:#ffffff18;font-size:13px}
 main{max-width:780px;margin:auto;padding:15px}
@@ -39,10 +24,10 @@ h2{font-size:19px;color:var(--dark);margin:3px 0 12px;font-weight:850}
 .card img{width:96px;height:96px;object-fit:cover;border-radius:14px;background:#edf1ed}
 .info{flex:1;min-width:0}.name{font-weight:850;font-size:16px;color:#173d2b}.price{color:var(--green);font-weight:900;font-size:17px;margin:5px 0}
 .sold{color:var(--red);font-weight:850}.status{display:inline-block;padding:5px 10px;border-radius:30px;background:#fff2d5;color:#765515;font-size:12px;font-weight:800}
-button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#087443,#0b9658);color:white;font-weight:800;cursor:pointer;box-shadow:0 3px 9px #08744320}
+button{border:0;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,var(--green),var(--dark));color:white;font-weight:800;cursor:pointer;box-shadow:0 3px 9px #08744320}
 button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#eaf3ec;color:#075b39;box-shadow:none}.danger{background:#bd3030;color:white}
 input,textarea,select{width:100%;padding:12px;border:1px solid #d5e2d8;border-radius:11px;margin:6px 0 13px;font:inherit;background:#fbfdfb;color:var(--ink)}
-input:focus,textarea:focus,select:focus{outline:2px solid #15965d40;border-color:var(--green)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
 label{font-weight:750;font-size:13px}hr{border:0;border-top:1px solid #e9efea;margin:14px 0}
 .row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.qty{display:flex;align-items:center;gap:8px;flex:0 0 auto}.qty button{padding:6px 11px}
 .hidden{display:none!important}.adminnav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 15px}.adminnav button{flex:1;min-width:105px}
@@ -135,7 +120,10 @@ function applyStoreSettings(){
   el("storeTitle").textContent=storeSettings.judul||"Pesan Cireng";
   el("storeTagline").textContent=storeSettings.tagline||"Cireng Rujak & Seblak Cireng";
   document.body.classList.remove("theme-emerald","theme-navy","theme-rose");
-  document.body.classList.add("theme-"+( ["emerald","navy","rose"].includes(storeSettings.tema)?storeSettings.tema:"emerald"));
+  const activeTheme=( ["emerald","navy","rose"].includes(storeSettings.tema)?storeSettings.tema:"emerald");
+  document.body.classList.add("theme-"+activeTheme);
+  const themeColors={emerald:"#087443",navy:"#2456a6",rose:"#a83c65"};
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content",themeColors[activeTheme]);
   const logo=el("brandLogo");logo.querySelector("img")?.remove();
   if(storeSettings.logo_url){const img=document.createElement("img");img.src=storeSettings.logo_url;img.alt="Logo "+(storeSettings.nama_toko||"MAMAH NADIA");logo.prepend(img);}
 }
