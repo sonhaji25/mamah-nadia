@@ -3,43 +3,66 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pesan Cireng</title>
+<title>Pesan Cireng - Cireng Rujak & Seblak Cireng</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#16733b;--dark:#124f2c;--bg:#f4f7f4;--red:#c62828}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#222}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:#222}
 header{background:var(--green);color:#fff;padding:20px 16px;text-align:center}
-header h1{margin:0 0 6px;font-size:25px}header p{margin:0}
+header h1{margin:0 0 6px;font-size:25px}
+header p{margin:0}
 main{max-width:760px;margin:auto;padding:16px}
 .panel,.card{background:#fff;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 9px #0000000d}
-.card{display:flex;gap:12px;align-items:center}.card img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#eee}
-.info{flex:1;min-width:0}.name{font-weight:bold;font-size:17px}.price{color:var(--green);font-weight:bold;margin:6px 0}
-.muted{color:#666;font-size:13px}.sold{color:var(--red);font-weight:bold}
+.card{display:flex;gap:12px;align-items:center}
+.card img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#eee}
+.info{flex:1;min-width:0}
+.name{font-weight:bold;font-size:17px}
+.price{color:var(--green);font-weight:bold;margin:6px 0}
+.muted{color:#666;font-size:13px}
+.sold{color:var(--red);font-weight:bold}
 button{border:0;border-radius:9px;padding:11px 14px;background:var(--green);color:white;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e8eee9;color:#174d2d}.danger{background:#b3261e}
+button:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:#e8eee9;color:#174d2d}
+.danger{background:#b3261e}
 input,textarea,select{width:100%;padding:11px;border:1px solid #ccd5ce;border-radius:8px;margin:5px 0 12px;font:inherit}
-label{font-weight:bold;font-size:14px}h2{font-size:20px;margin:5px 0 12px}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
-.qty{display:flex;align-items:center;gap:8px}.qty button{padding:6px 11px}
-.hidden{display:none!important}.toplink{color:white;display:inline-block;margin-top:12px;font-size:13px}
+label{font-weight:bold;font-size:14px}
+h2{font-size:20px;margin:5px 0 12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{padding:6px 11px}
+.hidden{display:none!important}
+.toplink{color:white;display:inline-block;margin-top:12px;font-size:13px}
 .adminnav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.adminnav button{flex:1;min-width:110px}.status{padding:4px 8px;border-radius:20px;background:#fff0d6;font-size:12px}
+.adminnav button{flex:1;min-width:110px}
+.status{padding:4px 8px;border-radius:20px;background:#fff0d6;font-size:12px}
 hr{border:0;border-top:1px solid #eee;margin:14px 0}
-@media(max-width:430px){.card img{width:82px;height:82px}}
+#menuMsg,#loginMsg,#shopMsg{white-space:pre-wrap;margin-top:10px}
+@media(max-width:430px){.card img{width:82px;height:82px}.card{gap:9px;padding:11px}}
 </style>
 </head>
 <body>
-<header><h1>Pesan Cireng</h1><p>Cireng Rujak & Seblak Cireng</p><a class="toplink" href="?admin=1">Masuk Dashboard Admin</a></header>
+<header>
+  <h1>Pesan Cireng</h1>
+  <p>Cireng Rujak &amp; Seblak Cireng</p>
+  <a class="toplink" href="?admin=1">Masuk Dashboard Admin</a>
+</header>
 <main>
 <section id="shop">
-  <div class="panel"><h2>Daftar Menu</h2><p class="muted">Pilih menu dan jumlah pesanan.</p><div id="menuList">Memuat menu...</div></div>
   <div class="panel">
-    <h2>Keranjang Pesanan</h2><div id="cartList" class="muted">Belum ada pesanan.</div>
+    <h2>Daftar Menu</h2>
+    <p class="muted">Pilih menu dan jumlah pesanan.</p>
+    <div id="menuList">Memuat menu...</div>
+  </div>
+  <div class="panel">
+    <h2>Keranjang Pesanan</h2>
+    <div id="cartList" class="muted">Belum ada pesanan.</div>
     <p><b>Total: <span id="total">Rp0</span></b></p><hr>
     <label>Nama pelanggan</label><input id="custName" placeholder="Nama kamu">
     <label>Nomor WhatsApp (opsional)</label><input id="custPhone" placeholder="08xxxxxxxxxx" inputmode="tel">
     <button id="sendOrder">Kirim Pesanan</button>
-    <p class="muted">Pesanan akan masuk ke admin dengan status menunggu. Stok baru berkurang setelah admin menyetujui pesanan.</p>
+    <p class="muted">Pesanan dicatat ke dashboard admin. Stok berkurang setelah admin menyetujui pesanan. WhatsApp akan terbuka untuk mengirim rincian pesanan.</p>
     <div id="shopMsg" class="muted"></div>
   </div>
 </section>
@@ -48,14 +71,16 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
   <div class="panel">
     <div class="row"><h2>Dashboard Admin</h2><button id="logout" class="secondary hidden">Keluar</button></div>
     <div id="loginBox">
-      <p class="muted">Masuk menggunakan email dan password admin Supabase.</p>
+      <p class="muted">Masuk menggunakan email dan password akun admin Supabase.</p>
       <label>Email admin</label><input id="adminEmail" type="email" autocomplete="username">
       <label>Password admin</label><input id="adminPassword" type="password" autocomplete="current-password">
       <button id="login">Masuk</button><div id="loginMsg" class="muted"></div>
     </div>
     <div id="adminApp" class="hidden">
       <div class="adminnav">
-        <button data-tab="orders">Pesanan</button><button data-tab="menus">Kelola Menu</button><button data-tab="add">Tambah Menu</button>
+        <button data-tab="orders">Pesanan</button>
+        <button data-tab="menus">Kelola Menu</button>
+        <button data-tab="add">Tambah Menu</button>
       </div>
       <div id="ordersTab"><h2>Pesanan Masuk</h2><div id="ordersList">Memuat...</div></div>
       <div id="menusTab" class="hidden"><h2>Daftar Menu</h2><div id="adminMenuList"></div></div>
@@ -63,151 +88,359 @@ hr{border:0;border-top:1px solid #eee;margin:14px 0}
         <h2 id="formTitle">Tambah Menu</h2>
         <input id="menuId" type="hidden">
         <label>Nama menu</label><input id="menuName" placeholder="Contoh: Cireng Rujak">
-        <label>Harga (angka saja)</label><input id="menuPrice" type="number" min="0" placeholder="10000">
-        <label>Stok</label><input id="menuStock" type="number" min="0" placeholder="20">
+        <label>Harga (angka saja)</label><input id="menuPrice" type="number" min="1" step="1" placeholder="5000">
+        <label>Stok</label><input id="menuStock" type="number" min="0" step="1" placeholder="20">
         <label>Foto menu (opsional)</label><input id="menuPhoto" type="file" accept="image/*">
         <label>URL foto (opsional jika tidak unggah)</label><input id="menuPhotoUrl" placeholder="https://...">
         <label><input id="menuActive" type="checkbox" checked style="width:auto;margin-right:7px">Menu aktif</label><br><br>
-        <button id="saveMenu">Simpan Menu</button> <button id="cancelEdit" class="secondary">Batal</button>
+        <button id="saveMenu">Simpan Menu</button>
+        <button id="cancelEdit" class="secondary">Batal</button>
         <div id="menuMsg" class="muted"></div>
       </div>
     </div>
   </div>
 </section>
 </main>
+
 <script>
+"use strict";
+
+// Konfigurasi Supabase milik proyek ini. Publishable/anon key aman digunakan di browser
+// jika seluruh tabel dan Storage sudah dilindungi oleh RLS.
 const SUPABASE_URL = "https://kglvczuevnodfrqgqtpu.supabase.co";
 const SUPABASE_KEY = "sb_publishable_wqw1ey8CfGvHq8p5x-S6xQ_96jp6iES";
+const NOMOR_WA_TOKO = "628199411997";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-const rupiah = n => new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(n||0);
-let menus=[], cart={};
-const el=id=>document.getElementById(id);
-const isAdmin=location.search.includes("admin=1");
-if(isAdmin){el("shop").classList.add("hidden");el("admin").classList.remove("hidden")}
-function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-async function loadMenus(){
- const {data,error}=await sb.from("menus").select("*").eq("aktif",true).order("id");
- if(error){el("menuList").textContent="Gagal memuat menu: "+error.message;return}
- menus=data||[];renderMenus();renderCart();
+
+const el = id => document.getElementById(id);
+const rupiah = n => new Intl.NumberFormat("id-ID", {
+  style:"currency", currency:"IDR", maximumFractionDigits:0
+}).format(Number(n) || 0);
+const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[c]));
+
+let menus = [];
+let cart = {};
+const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
+
+if (isAdmin) {
+  el("shop").classList.add("hidden");
+  el("admin").classList.remove("hidden");
 }
-function renderMenus(){
- el("menuList").innerHTML=menus.length?menus.map(m=>`<div class="card"><img src="${safe(m.foto||"")}" onerror="this.style.visibility='hidden'" alt=""><div class="info"><div class="name">${safe(m.nama)}</div><div class="price">${rupiah(m.harga)}</div><div class="${m.stok>0?"muted":"sold"}">${m.stok>0?"Stok tersedia: "+m.stok:"STOK HABIS"}</div></div><button ${m.stok<=0?"disabled":""} onclick="addCart(${m.id})">Tambah</button></div>`).join(""):"Belum ada menu tersedia.";
+
+async function loadMenus() {
+  el("menuList").textContent = "Memuat menu...";
+  const {data, error} = await sb.from("menus")
+    .select("*").eq("aktif", true).order("id");
+  if (error) {
+    el("menuList").textContent = "Gagal memuat menu: " + error.message;
+    return;
+  }
+  menus = data || [];
+  // Hapus isi keranjang untuk menu yang sudah tidak aktif atau terhapus.
+  Object.keys(cart).forEach(id => {
+    const m = menus.find(x => String(x.id) === String(id));
+    if (!m || Number(m.stok) <= 0) delete cart[id];
+    else cart[id] = Math.min(cart[id], Number(m.stok));
+  });
+  renderMenus();
+  renderCart();
 }
-window.addCart=id=>{const m=menus.find(x=>x.id===id);if(!m)return;cart[id]=Math.min((cart[id]||0)+1,m.stok);renderCart()};
-window.changeQty=(id,d)=>{const m=menus.find(x=>x.id===id);cart[id]=Math.max(0,Math.min(m?.stok||0,(cart[id]||0)+d));if(!cart[id])delete cart[id];renderCart()};
-function renderCart(){
- const items=menus.filter(m=>cart[m.id]>0);let total=0;
- el("cartList").innerHTML=items.length?items.map(m=>{let sub=m.harga*cart[m.id];total+=sub;return `<div class="row"><span>${safe(m.nama)}<br><small>${rupiah(m.harga)}</small></span><div class="qty"><button class="secondary" onclick="changeQty(${m.id},-1)">−</button>${cart[m.id]}<button class="secondary" onclick="changeQty(${m.id},1)">+</button></div><b>${rupiah(sub)}</b></div>`}).join("<hr>"):"Belum ada pesanan.";
- el("total").textContent=rupiah(total);
+
+function renderMenus() {
+  el("menuList").innerHTML = menus.length ? menus.map(m => `
+    <div class="card">
+      ${m.foto ? `<img src="${safe(m.foto)}" onerror="this.style.display='none'" alt="${safe(m.nama)}">` : `<div style="width:96px;height:96px;border-radius:10px;background:#eee;display:grid;place-items:center;color:#888;font-size:12px">Tanpa foto</div>`}
+      <div class="info">
+        <div class="name">${safe(m.nama)}</div>
+        <div class="price">${rupiah(m.harga)}</div>
+        <div class="${Number(m.stok)>0 ? "muted" : "sold"}">${Number(m.stok)>0 ? "Stok tersedia: "+Number(m.stok) : "STOK HABIS"}</div>
+      </div>
+      <button ${Number(m.stok)<=0 ? "disabled" : ""} onclick="addCart(${Number(m.id)})">Tambah</button>
+    </div>`).join("") : "Belum ada menu tersedia.";
 }
-el("sendOrder").onclick=async()=>{
- const nama=el("custName").value.trim(), nomor=el("custPhone").value.trim();
- const items=Object.entries(cart).filter(([,q])=>q>0).map(([id,qty])=>({id:Number(id),qty}));
- if(!nama||!items.length){el("shopMsg").textContent="Isi nama dan pilih menu terlebih dahulu.";return}
- el("sendOrder").disabled=true;el("shopMsg").textContent="Mengirim pesanan...";
- const {data,error}=await sb.rpc("buat_pesanan",{p_nama:nama,p_nomor_wa:nomor||null,p_items:items});
- el("sendOrder").disabled=false;
- if(error){el("shopMsg").textContent="Pesanan gagal: "+error.message;return}
- cart={};renderCart();el("shopMsg").textContent="Pesanan berhasil dikirim. Nomor pesanan: #"+data;
- await loadMenus();
+
+window.addCart = id => {
+  const m = menus.find(x => Number(x.id) === Number(id));
+  if (!m || Number(m.stok) <= 0) return;
+  cart[id] = Math.min((cart[id] || 0) + 1, Number(m.stok));
+  renderCart();
 };
-el("login").onclick=async()=>{
- el("loginMsg").textContent="Memeriksa akun...";
- const {error}=await sb.auth.signInWithPassword({email:el("adminEmail").value.trim(),password:el("adminPassword").value});
- el("loginMsg").textContent=error?error.message:"Berhasil masuk.";
- if(!error)showAdmin();
+
+window.changeQty = (id, delta) => {
+  const m = menus.find(x => Number(x.id) === Number(id));
+  if (!m) return;
+  cart[id] = Math.max(0, Math.min(Number(m.stok), (cart[id] || 0) + delta));
+  if (!cart[id]) delete cart[id];
+  renderCart();
 };
-async function showAdmin(){
- const {data:{session}}=await sb.auth.getSession();
- const logged=!!session;el("loginBox").classList.toggle("hidden",logged);el("adminApp").classList.toggle("hidden",!logged);el("logout").classList.toggle("hidden",!logged);
- if(logged){loadOrders();loadAdminMenus()}
+
+function renderCart() {
+  const items = menus.filter(m => Number(cart[m.id]) > 0);
+  let total = 0;
+  el("cartList").innerHTML = items.length ? items.map(m => {
+    const qty = Number(cart[m.id]);
+    const subtotal = Number(m.harga) * qty;
+    total += subtotal;
+    return `<div class="row">
+      <span>${safe(m.nama)}<br><small>${rupiah(m.harga)}</small></span>
+      <div class="qty">
+        <button class="secondary" onclick="changeQty(${Number(m.id)},-1)">−</button>
+        ${qty}
+        <button class="secondary" onclick="changeQty(${Number(m.id)},1)">+</button>
+      </div>
+      <b>${rupiah(subtotal)}</b>
+    </div>`;
+  }).join("<hr>") : "Belum ada pesanan.";
+  el("total").textContent = rupiah(total);
 }
-el("logout").onclick=async()=>{await sb.auth.signOut();showAdmin()};
-document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
-function showTab(tab){["orders","menus","add"].forEach(t=>el(t+"Tab").classList.toggle("hidden",t!==tab));if(tab==="orders")loadOrders();if(tab==="menus")loadAdminMenus()}
-async function loadOrders(){
- const box=el("ordersList");box.textContent="Memuat...";
- const {data,error}=await sb.from("pesanan").select("*").order("created_at",{ascending:false});
- if(error){box.textContent=error.message;return}
- box.innerHTML=data.length?data.map(o=>`<div class="card" style="display:block"><b>Pesanan #${o.id} — ${safe(o.nama_pelanggan)}</b><p class="muted">${new Date(o.created_at).toLocaleString("id-ID")} · ${safe(o.nomor_wa||"-")}</p><p>${(o.detail||[]).map(d=>`${safe(d.nama)} × ${d.qty} (${rupiah(d.subtotal)})`).join("<br>")}</p><b>Total: ${rupiah(o.total)}</b><p>Status: <span class="status">${safe(o.status)}</span></p>${o.status==="menunggu"?`<button onclick="approve(${o.id})">Setujui</button> <button class="danger" onclick="reject(${o.id})">Tolak</button>`:""}</div>`).join(""):"Belum ada pesanan.";
-}
-window.approve=async id=>{if(!confirm("Setujui pesanan #"+id+"? Stok akan dikurangi."))return;const {error}=await sb.rpc("setujui_pesanan",{p_id:id});alert(error?error.message:"Pesanan disetujui dan stok diperbarui.");loadOrders();loadAdminMenus()};
-window.reject=async id=>{if(!confirm("Tolak pesanan #"+id+"?"))return;const {error}=await sb.rpc("tolak_pesanan",{p_id:id});alert(error?error.message:"Pesanan ditolak.");loadOrders()};
-el("saveMenu").onclick = async () => {
-  const btn = el("saveMenu");
-  const msg = el("menuMsg");
+
+el("sendOrder").onclick = async () => {
+  const nama = el("custName").value.trim();
+  const nomor = el("custPhone").value.trim();
+  const items = Object.entries(cart)
+    .filter(([,qty]) => Number(qty) > 0)
+    .map(([id,qty]) => ({id:Number(id), qty:Number(qty)}));
+
+  if (!nama) { el("shopMsg").textContent = "Nama pelanggan harus diisi."; return; }
+  if (!items.length) { el("shopMsg").textContent = "Pilih menu terlebih dahulu."; return; }
+
+  const button = el("sendOrder");
+  button.disabled = true;
+  button.textContent = "Mengirim...";
+  el("shopMsg").textContent = "Menyimpan pesanan...";
 
   try {
-    btn.disabled = true;
-    btn.textContent = "Menyimpan...";
-    msg.textContent = "Sedang menyimpan menu...";
+    const {data, error} = await sb.rpc("buat_pesanan", {
+      p_nama:nama,
+      p_nomor_wa:nomor || null,
+      p_items:items
+    });
+    if (error) throw error;
 
-    const id = el("menuId").value;
+    const chosen = menus.filter(m => items.some(i => i.id === Number(m.id)));
+    let total = 0;
+    const detail = items.map(i => {
+      const m = chosen.find(x => Number(x.id) === i.id);
+      const sub = Number(m.harga) * i.qty;
+      total += sub;
+      return `${m.nama} x ${i.qty} = ${rupiah(sub)}`;
+    }).join("\n");
+    const pesan = `Halo, saya ${nama} ingin memesan:\n${detail}\nTotal: ${rupiah(total)}\nNomor pesanan: #${data}`;
+    const waUrl = "https://wa.me/" + NOMOR_WA_TOKO + "?text=" + encodeURIComponent(pesan);
+
+    cart = {};
+    renderCart();
+    el("shopMsg").textContent = "Pesanan berhasil dicatat. Nomor pesanan: #" + data + ". Membuka WhatsApp...";
+    await loadMenus();
+    window.open(waUrl, "_blank");
+  } catch (error) {
+    el("shopMsg").textContent = "Pesanan gagal: " + (error.message || String(error));
+  } finally {
+    button.disabled = false;
+    button.textContent = "Kirim Pesanan";
+  }
+};
+
+el("login").onclick = async () => {
+  el("loginMsg").textContent = "Memeriksa akun...";
+  const {error} = await sb.auth.signInWithPassword({
+    email:el("adminEmail").value.trim(),
+    password:el("adminPassword").value
+  });
+  el("loginMsg").textContent = error ? error.message : "Berhasil masuk.";
+  if (!error) await showAdmin();
+};
+
+async function showAdmin() {
+  const {data:{session}} = await sb.auth.getSession();
+  const logged = !!session;
+  el("loginBox").classList.toggle("hidden", logged);
+  el("adminApp").classList.toggle("hidden", !logged);
+  el("logout").classList.toggle("hidden", !logged);
+  if (logged) {
+    await loadOrders();
+    await loadAdminMenus();
+  }
+}
+
+el("logout").onclick = async () => {
+  await sb.auth.signOut();
+  await showAdmin();
+};
+
+document.querySelectorAll("[data-tab]").forEach(button => {
+  button.onclick = () => {
+    const tab = button.dataset.tab;
+    if (tab === "add") resetMenuForm();
+    showTab(tab);
+  };
+});
+
+function showTab(tab) {
+  ["orders","menus","add"].forEach(t => el(t+"Tab").classList.toggle("hidden", t !== tab));
+  if (tab === "orders") loadOrders();
+  if (tab === "menus") loadAdminMenus();
+}
+
+async function loadOrders() {
+  const box = el("ordersList");
+  box.textContent = "Memuat...";
+  const {data, error} = await sb.from("pesanan").select("*")
+    .order("created_at", {ascending:false});
+  if (error) { box.textContent = "Gagal memuat pesanan: " + error.message; return; }
+
+  box.innerHTML = data && data.length ? data.map(o => `
+    <div class="card" style="display:block">
+      <b>Pesanan #${safe(o.id)} — ${safe(o.nama_pelanggan)}</b>
+      <p class="muted">${o.created_at ? new Date(o.created_at).toLocaleString("id-ID") : ""} · ${safe(o.nomor_wa || "-")}</p>
+      <p>${Array.isArray(o.detail) ? o.detail.map(d => `${safe(d.nama)} × ${safe(d.qty)} (${rupiah(d.subtotal)})`).join("<br>") : "Rincian tidak tersedia"}</p>
+      <b>Total: ${rupiah(o.total)}</b>
+      <p>Status: <span class="status">${safe(o.status)}</span></p>
+      ${o.status === "menunggu" ? `<button onclick="approve(${Number(o.id)})">Setujui</button> <button class="danger" onclick="reject(${Number(o.id)})">Tolak</button>` : ""}
+    </div>`).join("") : "Belum ada pesanan.";
+}
+
+window.approve = async id => {
+  if (!confirm("Setujui pesanan #" + id + "? Stok akan dikurangi.")) return;
+  const {error} = await sb.rpc("setujui_pesanan", {p_id:id});
+  alert(error ? error.message : "Pesanan disetujui dan stok diperbarui.");
+  await loadOrders();
+  await loadAdminMenus();
+};
+
+window.reject = async id => {
+  if (!confirm("Tolak pesanan #" + id + "?")) return;
+  const {error} = await sb.rpc("tolak_pesanan", {p_id:id});
+  alert(error ? error.message : "Pesanan ditolak.");
+  await loadOrders();
+};
+
+el("saveMenu").onclick = async () => {
+  const button = el("saveMenu");
+  const msg = el("menuMsg");
+  button.disabled = true;
+  button.textContent = "Menyimpan...";
+  msg.textContent = "Sedang menyimpan menu...";
+
+  try {
+    const id = el("menuId").value.trim();
     const nama = el("menuName").value.trim();
     const harga = Number(el("menuPrice").value);
     const stok = Number(el("menuStock").value);
 
-    if (!nama || !Number.isInteger(harga) || harga <= 0 ||
-        !Number.isInteger(stok) || stok < 0) {
-      throw new Error("Isi nama, harga, dan stok dengan benar.");
-    }
+    if (!nama) throw new Error("Nama menu wajib diisi.");
+    if (!Number.isInteger(harga) || harga <= 0) throw new Error("Harga harus angka bulat lebih dari 0.");
+    if (!Number.isInteger(stok) || stok < 0) throw new Error("Stok harus angka 0 atau lebih.");
 
     let foto = el("menuPhotoUrl").value.trim();
     const file = el("menuPhoto").files[0];
 
     if (file) {
-      const ext = file.name.split(".").pop().toLowerCase();
-      const path = Date.now() + "-" +
-        Math.random().toString(36).slice(2) + "." + ext;
-
-      const { error: uploadError } =
-        await sb.storage.from("foto-menu").upload(path, file);
-
-      if (uploadError) throw uploadError;
-
+      if (!file.type.startsWith("image/")) throw new Error("File harus berupa gambar.");
+      if (file.size > 5 * 1024 * 1024) throw new Error("Ukuran foto maksimal 5 MB.");
+      const ext = (file.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
+      const path = Date.now() + "-" + Math.random().toString(36).slice(2) + "." + ext;
+      const {error:uploadError} = await sb.storage.from("foto-menu").upload(path, file, {
+        contentType:file.type,
+        upsert:false
+      });
+      if (uploadError) throw new Error("Upload foto gagal: " + uploadError.message);
       foto = sb.storage.from("foto-menu").getPublicUrl(path).data.publicUrl;
     }
 
     const payload = {
-      nama,
-      harga,
-      stok,
-      foto: foto || null,
-      aktif: el("menuActive").checked
+      nama:nama,
+      harga:harga,
+      stok:stok,
+      foto:foto || null,
+      aktif:el("menuActive").checked
     };
 
-    const hasil = id
-      ? await sb.from("menus").update(payload).eq("id", Number(id)).select()
-      : await sb.from("menus").insert(payload).select();
-
-    if (hasil.error) throw hasil.error;
-    if (!hasil.data || hasil.data.length === 0) {
-      throw new Error("Menu tidak berhasil disimpan.");
+    // Jangan memakai .select() di sini: keberhasilan INSERT/UPDATE diperiksa dari error.
+    // Ini menghindari pesan palsu "tidak berhasil" jika SELECT policy tidak mengembalikan baris.
+    let result;
+    if (id) {
+      result = await sb.from("menus").update(payload).eq("id", Number(id));
+    } else {
+      result = await sb.from("menus").insert(payload);
     }
+    if (result.error) throw result.error;
 
     msg.textContent = "Menu berhasil disimpan!";
     resetMenuForm();
     await loadAdminMenus();
     await loadMenus();
     showTab("menus");
-
   } catch (error) {
-    msg.textContent = "GAGAL: " + error.message;
+    msg.textContent = "GAGAL: " + (error.message || String(error));
   } finally {
-    btn.disabled = false;
-    btn.textContent = "Simpan Menu";
+    button.disabled = false;
+    button.textContent = "Simpan Menu";
   }
 };
-  async function loadAdminMenus(){
- const {data,error}=await sb.from("menus").select("*").order("id");
- if(error){el("adminMenuList").textContent=error.message;return}
- el("adminMenuList").innerHTML=data.map(m=>`<div class="card"><img src="${safe(m.foto||"")}" onerror="this.style.visibility='hidden'"><div class="info"><b>${safe(m.nama)}</b><div>${rupiah(m.harga)} · Stok ${m.stok} · ${m.aktif?"Aktif":"Nonaktif"}</div></div><button class="secondary" onclick="editMenu(${m.id})">Edit</button><button class="danger" onclick="deleteMenu(${m.id})">Hapus</button></div>`).join("")||"Belum ada menu.";
+
+async function loadAdminMenus() {
+  const box = el("adminMenuList");
+  box.textContent = "Memuat daftar menu...";
+  const {data, error} = await sb.from("menus").select("*").order("id");
+  if (error) { box.textContent = "Gagal memuat menu admin: " + error.message; return; }
+  const rows = data || [];
+  box.innerHTML = rows.length ? rows.map(m => `
+    <div class="card">
+      ${m.foto ? `<img src="${safe(m.foto)}" onerror="this.style.display='none'" alt="${safe(m.nama)}">` : ""}
+      <div class="info">
+        <b>${safe(m.nama)}</b>
+        <div>${rupiah(m.harga)} · Stok ${Number(m.stok)} · ${m.aktif ? "Aktif" : "Nonaktif"}</div>
+      </div>
+      <button class="secondary" onclick="editMenu(${Number(m.id)})">Edit</button>
+      <button class="danger" onclick="deleteMenu(${Number(m.id)})">Hapus</button>
+    </div>`).join("") : "Belum ada menu.";
 }
-window.editMenu=id=>{const m=menus.find(x=>x.id===id);if(!m){sb.from("menus").select("*").eq("id",id).single().then(({data})=>fillMenu(data));}else fillMenu(m);showTab("add")};
-function fillMenu(m){if(!m)return;el("menuId").value=m.id;el("menuName").value=m.nama;el("menuPrice").value=m.harga;el("menuStock").value=m.stok;el("menuPhotoUrl").value=m.foto||"";el("menuActive").checked=m.aktif;el("formTitle").textContent="Edit Menu"}
-function resetMenuForm(){["menuId","menuName","menuPrice","menuStock","menuPhotoUrl"].forEach(id=>el(id).value="");el("menuPhoto").value="";el("menuActive").checked=true;el("formTitle").textContent="Tambah Menu";el("menuMsg").textContent=""}
-el("cancelEdit").onclick=resetMenuForm;
-window.deleteMenu=async id=>{if(!confirm("Hapus menu ini?"))return;const {error}=await sb.from("menus").delete().eq("id",id);alert(error?error.message:"Menu dihapus.");loadAdminMenus();loadMenus()};
-(async()=>{if(isAdmin)await showAdmin();else await loadMenus()})();
+
+window.editMenu = async id => {
+  const {data, error} = await sb.from("menus").select("*").eq("id", id).single();
+  if (error) { alert("Gagal membuka menu: " + error.message); return; }
+  fillMenu(data);
+  showTab("add");
+};
+
+function fillMenu(m) {
+  if (!m) return;
+  el("menuId").value = m.id;
+  el("menuName").value = m.nama || "";
+  el("menuPrice").value = m.harga ?? "";
+  el("menuStock").value = m.stok ?? 0;
+  el("menuPhotoUrl").value = m.foto || "";
+  el("menuPhoto").value = "";
+  el("menuActive").checked = !!m.aktif;
+  el("formTitle").textContent = "Edit Menu";
+  el("menuMsg").textContent = "Kosongkan pilihan foto jika ingin tetap memakai foto lama.";
+}
+
+function resetMenuForm() {
+  ["menuId","menuName","menuPrice","menuStock","menuPhotoUrl"].forEach(id => el(id).value = "");
+  el("menuPhoto").value = "";
+  el("menuActive").checked = true;
+  el("formTitle").textContent = "Tambah Menu";
+  el("menuMsg").textContent = "";
+}
+
+el("cancelEdit").onclick = resetMenuForm;
+
+window.deleteMenu = async id => {
+  if (!confirm("Hapus menu ini?")) return;
+  const {error} = await sb.from("menus").delete().eq("id", id);
+  alert(error ? "Gagal menghapus: " + error.message : "Menu berhasil dihapus.");
+  await loadAdminMenus();
+  await loadMenus();
+};
+
+(async () => {
+  if (isAdmin) await showAdmin();
+  else await loadMenus();
+})();
 </script>
-</body></html>
+</body>
+</html>
