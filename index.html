@@ -15,6 +15,21 @@
 body{margin:0;background:linear-gradient(180deg,#edf5ef 0,#f8faf8 260px);font-family:system-ui,-apple-system,Arial,sans-serif;color:var(--ink)}
 header{background:linear-gradient(135deg,#043f2a,#087443 62%,#15965d);color:#fff;text-align:center;padding:28px 16px 24px;border-bottom:4px solid var(--gold);border-radius:0 0 26px 26px;box-shadow:0 8px 25px #064b3225}
 .brand-logo{font-size:29px;font-weight:950;letter-spacing:2.5px;text-shadow:0 2px 8px #0005;margin-bottom:8px}.brand-logo img{width:76px;height:76px;object-fit:contain;border-radius:18px;background:#fff;padding:4px;display:block;margin:0 auto 8px}.theme-navy{--green:#2456a6;--dark:#173b78;--light:#eaf0fb;--gold:#c8a75b}.theme-rose{--green:#a83c65;--dark:#70233f;--light:#faedf2;--gold:#d7a1b4}.theme-emerald{--green:#087443;--dark:#064b32;--light:#eaf4ed;--gold:#d7b45a}
+/* Tema pilihan admin diterapkan ke seluruh tampilan pelanggan */
+body.theme-emerald{background:linear-gradient(180deg,#eaf4ed 0,#f8faf8 280px)}
+body.theme-emerald header{background:linear-gradient(135deg,#043f2a,#087443 62%,#15965d);border-bottom-color:#d7b45a}
+body.theme-emerald button:not(.secondary):not(.danger){background:linear-gradient(135deg,#087443,#0b9658)}
+body.theme-emerald .secondary{background:#eaf3ec;color:#075b39}
+body.theme-navy{background:linear-gradient(180deg,#eaf0fb 0,#f8faff 280px)}
+body.theme-navy header{background:linear-gradient(135deg,#142f62,#2456a6 62%,#4d83d5);border-bottom-color:#c8a75b}
+body.theme-navy button:not(.secondary):not(.danger){background:linear-gradient(135deg,#2456a6,#3978cf)}
+body.theme-navy .secondary{background:#eaf0fb;color:#173b78}
+body.theme-rose{background:linear-gradient(180deg,#faedf2 0,#fff9fb 280px)}
+body.theme-rose header{background:linear-gradient(135deg,#70233f,#a83c65 62%,#d46e93);border-bottom-color:#d7a1b4}
+body.theme-rose button:not(.secondary):not(.danger){background:linear-gradient(135deg,#a83c65,#cf5e87)}
+body.theme-rose .secondary{background:#faedf2;color:#70233f}
+body.theme-navy input:focus,body.theme-navy textarea:focus,body.theme-navy select:focus{outline-color:#2456a640}
+body.theme-rose input:focus,body.theme-rose textarea:focus,body.theme-rose select:focus{outline-color:#a83c6540}
 header h1{font-size:24px;margin:0 0 5px;font-weight:850}header p{margin:0;color:#e5f4e9}
 .toplink{display:inline-block;margin-top:14px;padding:9px 15px;border:1px solid #ffffff80;border-radius:30px;color:#fff;text-decoration:none;background:#ffffff18;font-size:13px}
 main{max-width:780px;margin:auto;padding:15px}
