@@ -124,9 +124,8 @@ const safe = s => String(s ?? "").replace(/[&<>"']/g, c => ({
 
 let menus = [];
 let cart = {};
-// Tingkat pedas dipilih pelanggan khusus untuk menu Lepel Pedas.
-let pedasLevels = {};
-const LEVEL_PEDAS = ["Tidak pedas", "Sedikit pedas", "Sedang", "Pedas", "Sangat pedas"];
+let cartSpice = {};
+const LEVEL_PEDAS = ["Tidak pedas", "Sedang", "Pedas"];
 const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
 
 if (isAdmin) {
@@ -173,11 +172,15 @@ window.addCart = id => {
   renderCart();
 };
 
+window.setSpice = (id, value) => {
+  if (LEVEL_PEDAS.includes(value)) cartSpice[id] = value;
+};
+
 window.changeQty = (id, delta) => {
   const m = menus.find(x => Number(x.id) === Number(id));
   if (!m) return;
   cart[id] = Math.max(0, Math.min(Number(m.stok), (cart[id] || 0) + delta));
-  if (!cart[id]) { delete cart[id]; delete pedasLevels[id]; }
+  if (!cart[id]) delete cart[id];
   renderCart();
 };
 
@@ -188,21 +191,21 @@ function renderCart() {
     const qty = Number(cart[m.id]);
     const subtotal = Number(m.harga) * qty;
     total += subtotal;
-    const isLepel = String(m.nama || "").toLowerCase().includes("lepel pedas");
-    const levelControl = isLepel ? `<label style="display:block;margin-top:8px">Pilih level pedas:</label>
-      <select aria-label="Level pedas Lepel Pedas" onchange="setPedasLevel(${Number(m.id)},this.value)">
-        ${LEVEL_PEDAS.map(level => `<option value="${level}" ${(pedasLevels[m.id] || "Sedang") === level ? "selected" : ""}>${level}</option>`).join("")}
-      </select><small class="muted">Harga sama untuk semua level.</small>` : "";
+    const level = cartSpice[m.id] || "Sedang";
     return `<div style="padding:8px 0">
       <div class="row">
-        <span>${safe(m.nama)}<br><small>${rupiah(m.harga)}</small></span>
-        <div class="qty">
-          <button class="secondary" onclick="changeQty(${Number(m.id)},-1)">−</button>
-          ${qty}
-          <button class="secondary" onclick="changeQty(${Number(m.id)},1)">+</button>
-        </div>
-        <b>${rupiah(subtotal)}</b>
-      </div>${levelControl}
+      <span>${safe(m.nama)}<br><small>${rupiah(m.harga)}</small></span>
+      <div class="qty">
+        <button class="secondary" onclick="changeQty(${Number(m.id)},-1)">−</button>
+        ${qty}
+        <button class="secondary" onclick="changeQty(${Number(m.id)},1)">+</button>
+      </div>
+      <b>${rupiah(subtotal)}</b>
+      </div>
+      <label style="display:block;margin-top:8px">Tingkat kepedasan</label>
+      <select aria-label="Tingkat kepedasan ${safe(m.nama)}" onchange="setSpice(${Number(m.id)},this.value)">
+        ${LEVEL_PEDAS.map(v => `<option value="${v}" ${level === v ? "selected" : ""}>${v}</option>`).join("")}
+      </select>
     </div>`;
   }).join("<hr>") : "Belum ada pesanan.";
   el("total").textContent = rupiah(total);
@@ -213,14 +216,7 @@ el("sendOrder").onclick = async () => {
   const nomor = el("custPhone").value.trim();
   const items = Object.entries(cart)
     .filter(([,qty]) => Number(qty) > 0)
-    .map(([id,qty]) => {
-      const menu = menus.find(m => Number(m.id) === Number(id));
-      const item = {id:Number(id), qty:Number(qty)};
-      if (menu && String(menu.nama || "").toLowerCase().includes("lepel pedas")) {
-        item.level_pedas = pedasLevels[id] || "Sedang";
-      }
-      return item;
-    });
+    .map(([id,qty]) => ({id:Number(id), qty:Number(qty), level_pedas:cartSpice[id] || "Sedang"}));
 
   if (!nama) { el("shopMsg").textContent = "Nama pelanggan harus diisi."; return; }
   if (!items.length) { el("shopMsg").textContent = "Pilih menu terlebih dahulu."; return; }
@@ -244,14 +240,13 @@ el("sendOrder").onclick = async () => {
       const m = chosen.find(x => Number(x.id) === i.id);
       const sub = Number(m.harga) * i.qty;
       total += sub;
-      const level = i.level_pedas ? ` (Level: ${i.level_pedas})` : "";
-      return `${m.nama}${level} x ${i.qty} = ${rupiah(sub)}`;
+      return `${m.nama} x ${i.qty} (${i.level_pedas}) = ${rupiah(sub)}`;
     }).join("\n");
     const pesan = `Halo, saya ${nama} ingin memesan:\n${detail}\nTotal: ${rupiah(total)}\nNomor pesanan: #${data}`;
     const waUrl = "https://wa.me/" + NOMOR_WA_TOKO + "?text=" + encodeURIComponent(pesan);
 
     cart = {};
-    pedasLevels = {};
+    cartSpice = {};
     renderCart();
     el("shopMsg").textContent = "Pesanan berhasil dicatat. Nomor pesanan: #" + data + ". Membuka WhatsApp...";
     await loadMenus();
@@ -316,7 +311,7 @@ async function loadOrders() {
     <div class="card" style="display:block">
       <b>Pesanan #${safe(o.id)} — ${safe(o.nama_pelanggan)}</b>
       <p class="muted">${o.created_at ? new Date(o.created_at).toLocaleString("id-ID") : ""} · ${safe(o.nomor_wa || "-")}</p>
-      <p>${Array.isArray(o.detail) ? o.detail.map(d => `${safe(d.nama)}${d.level_pedas ? ` — Level pedas: ${safe(d.level_pedas)}` : ""} × ${safe(d.qty)} (${rupiah(d.subtotal)})`).join("<br>") : "Rincian tidak tersedia"}</p>
+      <p>${Array.isArray(o.detail) ? o.detail.map(d => `${safe(d.nama)} × ${safe(d.qty)} — ${safe(d.level_pedas || "Sedang")} (${rupiah(d.subtotal)})`).join("<br>") : "Rincian tidak tersedia"}</p>
       <b>Total: ${rupiah(o.total)}</b>
       <p>Status: <span class="status">${safe(o.status)}</span></p>
       ${o.status === "menunggu" ? `<button onclick="approve(${Number(o.id)})">Setujui</button> <button class="danger" onclick="reject(${Number(o.id)})">Tolak</button>` : ""}
