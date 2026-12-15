@@ -101,7 +101,13 @@ async function loadMenus(){
   if(error){el("menuList").textContent="Gagal memuat menu: "+error.message;return;}
   menus=data||[];
   menus.forEach(m=>{if(!spiceLevels[m.id])spiceLevels[m.id]="Tidak pedas";});
-  Object.keys(cart).forEach(id=>{const m=menus.find(x=>String(x.id)===String(id));if(!m||Number(m.stok)<=0)delete cart[id];else cart[id]=Math.min(cart[id],Number(m.stok));});
+  Object.keys(cart).forEach(key=>{
+  const id=key.split("::")[0];
+  const m=menus.find(x=>String(x.id)===id);
+  if(!m||Number(m.stok)<=0){
+    delete cart[key];
+  }
+});
   renderMenus();renderCart();
 }
 function renderMenus(){
@@ -119,17 +125,98 @@ function renderMenus(){
       </div><button ${Number(m.stok)<=0?"disabled":""} onclick="addCart(${Number(m.id)})">Tambah</button>
     </div>`).join(""):"Belum ada menu tersedia.";
 }
-window.setSpice=(id,value)=>{if(!["Tidak pedas","Sedang","Pedas"].includes(value))return;spiceLevels[id]=value;renderCart();};
-window.addCart=id=>{const m=menus.find(x=>Number(x.id)===Number(id));if(!m||Number(m.stok)<=0)return;cart[id]=Math.min((cart[id]||0)+1,Number(m.stok));renderCart();};
-window.changeQty=(id,delta)=>{const m=menus.find(x=>Number(x.id)===Number(id));if(!m)return;cart[id]=Math.max(0,Math.min(Number(m.stok),(cart[id]||0)+delta));if(!cart[id])delete cart[id];renderCart();};
+
+function cartKey(id, level){
+  return String(id)+"::"+level;
+}
+
+window.setSpice=(id,value)=>{
+  if(!["Tidak pedas","Sedang","Pedas"].includes(value))return;
+  spiceLevels[id]=value;
+  renderCart();
+};
+
+window.addCart=id=>{
+  const m=menus.find(x=>Number(x.id)===Number(id));
+  if(!m||Number(m.stok)<=0)return;
+
+  const level=spiceLevels[id]||"Tidak pedas";
+  const key=cartKey(id,level);
+
+  const totalMenu=Object.entries(cart)
+    .filter(([k])=>k.startsWith(String(id)+"::"))
+    .reduce((sum,[,qty])=>sum+Number(qty),0);
+
+  if(totalMenu>=Number(m.stok))return;
+
+  cart[key]=(cart[key]||0)+1;
+  renderCart();
+};
+
+window.changeQty=(id,level,delta)=>{
+  const m=menus.find(x=>Number(x.id)===Number(id));
+  if(!m)return;
+
+  const key=cartKey(id,level);
+  const totalMenu=Object.entries(cart)
+    .filter(([k])=>k.startsWith(String(id)+"::"))
+    .reduce((sum,[,qty])=>sum+Number(qty),0);
+
+  if(delta>0&&totalMenu>=Number(m.stok))return;
+
+  cart[key]=Math.max(0,(cart[key]||0)+delta);
+  if(!cart[key])delete cart[key];
+
+  renderCart();
+};
+
 function renderCart(){
+  let total=0;
+
+  const items=Object.entries(cart).filter(([,qty])=>Number(qty)>0);
+
+  el("cartList").innerHTML=items.length
+    ?items.map(([key,qty])=>{
+      const [id,level]=key.split("::");
+      const m=menus.find(x=>Number(x.id)===Number(id));
+      if(!m)return "";
+
+      const subtotal=Number(m.harga)*Number(qty);
+      total+=subtotal;
+
+      return `<div class="row">
+        <span>${safe(m.nama)}<br>
+        <small>${rupiah(m.harga)} · ${safe(level)}</small></span>
+        <div class="qty">
+          <button class="secondary" onclick="changeQty(${Number(id)},'${safe(level)}',-1)">−</button>
+          ${qty}
+          <button class="secondary" onclick="changeQty(${Number(id)},'${safe(level)}',1)">+</button>
+        </div>
+        <b>${rupiah(subtotal)}</b>
+      </div>`;
+    }).join("<hr>")
+    :"Belum ada pesanan.";
+
+  el("total").textContent=rupiah(total);
+}
+  
+  {
   const items=menus.filter(m=>Number(cart[m.id])>0);let total=0;
   el("cartList").innerHTML=items.length?items.map(m=>{const qty=Number(cart[m.id]),subtotal=Number(m.harga)*qty;total+=subtotal;return `<div class="row"><span>${safe(m.nama)}<br><small>${rupiah(m.harga)} · ${safe(spiceLevels[m.id]||"Tidak pedas")}</small></span><div class="qty"><button class="secondary" onclick="changeQty(${Number(m.id)},-1)">−</button>${qty}<button class="secondary" onclick="changeQty(${Number(m.id)},1)">+</button></div><b>${rupiah(subtotal)}</b></div>`;}).join("<hr>"):"Belum ada pesanan.";
   el("total").textContent=rupiah(total);
 }
 el("sendOrder").onclick=async()=>{
   const nama=el("custName").value.trim(),nomor=el("custPhone").value.trim(),alamat=el("custAddress").value.trim();
-  const items=Object.entries(cart).filter(([,qty])=>Number(qty)>0).map(([id,qty])=>({id:Number(id),qty:Number(qty),level_pedas:spiceLevels[id]||"Tidak pedas"}));
+  const items=Object.entries(cart)
+  .filter(([,qty])=>Number(qty)>0)
+  .map(([key,qty])=>{
+    const [id,level]=key.split("::");
+    return {
+      id:Number(id),
+      qty:Number(qty),
+      level_pedas:level
+    };
+  });
   if(!nama){el("shopMsg").textContent="Nama pelanggan wajib diisi.";return;}
   if(!alamat){el("shopMsg").textContent="Alamat pengiriman wajib diisi.";return;}
   if(!items.length){el("shopMsg").textContent="Pilih menu terlebih dahulu.";return;}
