@@ -133,7 +133,72 @@ async function loadOrders(){
 }
 window.approve=async id=>{if(!confirm("Setujui pesanan #"+id+"? Stok akan dikurangi."))return;const {error}=await sb.rpc("setujui_pesanan",{p_id:id});alert(error?error.message:"Pesanan disetujui dan stok diperbarui.");loadOrders();loadAdminMenus()};
 window.reject=async id=>{if(!confirm("Tolak pesanan #"+id+"?"))return;const {error}=await sb.rpc("tolak_pesanan",{p_id:id});alert(error?error.message:"Pesanan ditolak.");loadOrders()};
-async function loadAdminMenus(){
+el("saveMenu").onclick = async () => {
+  const btn = el("saveMenu");
+  const msg = el("menuMsg");
+
+  try {
+    btn.disabled = true;
+    btn.textContent = "Menyimpan...";
+    msg.textContent = "Sedang menyimpan menu...";
+
+    const id = el("menuId").value;
+    const nama = el("menuName").value.trim();
+    const harga = Number(el("menuPrice").value);
+    const stok = Number(el("menuStock").value);
+
+    if (!nama || !Number.isInteger(harga) || harga <= 0 ||
+        !Number.isInteger(stok) || stok < 0) {
+      throw new Error("Isi nama, harga, dan stok dengan benar.");
+    }
+
+    let foto = el("menuPhotoUrl").value.trim();
+    const file = el("menuPhoto").files[0];
+
+    if (file) {
+      const ext = file.name.split(".").pop().toLowerCase();
+      const path = Date.now() + "-" +
+        Math.random().toString(36).slice(2) + "." + ext;
+
+      const { error: uploadError } =
+        await sb.storage.from("foto-menu").upload(path, file);
+
+      if (uploadError) throw uploadError;
+
+      foto = sb.storage.from("foto-menu").getPublicUrl(path).data.publicUrl;
+    }
+
+    const payload = {
+      nama,
+      harga,
+      stok,
+      foto: foto || null,
+      aktif: el("menuActive").checked
+    };
+
+    const hasil = id
+      ? await sb.from("menus").update(payload).eq("id", Number(id)).select()
+      : await sb.from("menus").insert(payload).select();
+
+    if (hasil.error) throw hasil.error;
+    if (!hasil.data || hasil.data.length === 0) {
+      throw new Error("Menu tidak berhasil disimpan.");
+    }
+
+    msg.textContent = "Menu berhasil disimpan!";
+    resetMenuForm();
+    await loadAdminMenus();
+    await loadMenus();
+    showTab("menus");
+
+  } catch (error) {
+    msg.textContent = "GAGAL: " + error.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Simpan Menu";
+  }
+};
+  async function loadAdminMenus(){
  const {data,error}=await sb.from("menus").select("*").order("id");
  if(error){el("adminMenuList").textContent=error.message;return}
  el("adminMenuList").innerHTML=data.map(m=>`<div class="card"><img src="${safe(m.foto||"")}" onerror="this.style.visibility='hidden'"><div class="info"><b>${safe(m.nama)}</b><div>${rupiah(m.harga)} · Stok ${m.stok} · ${m.aktif?"Aktif":"Nonaktif"}</div></div><button class="secondary" onclick="editMenu(${m.id})">Edit</button><button class="danger" onclick="deleteMenu(${m.id})">Hapus</button></div>`).join("")||"Belum ada menu.";
